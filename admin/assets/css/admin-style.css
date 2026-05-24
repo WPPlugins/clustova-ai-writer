@@ -1,0 +1,868 @@
+/* =============================================
+   Clustova AI Writer - Admin Stylesheet v2.0
+   Flat Design System - Violet Palette
+   ============================================= */
+
+.clustova-aiw {
+	--aiw-bg: #faf5ff;
+	--aiw-surface: #ffffff;
+	--aiw-border: #e9d5ff;
+	--aiw-text: #1e1b4b;
+	--aiw-muted: #6b7280;
+	--aiw-primary: #7c3aed;
+	--aiw-primary-hover: #6d28d9;
+	--aiw-primary-text: #ffffff;
+	--aiw-danger: #dc2626;
+	--aiw-danger-bg: #fee2e2;
+	--aiw-danger-border: #fca5a5;
+	--aiw-danger-hover: #b91c1c;
+	--aiw-success: #16a34a;
+	--aiw-success-bg: #dcfce7;
+	--aiw-success-border: #86efac;
+	--aiw-success-hover: #15803d;
+	--aiw-warning: #d97706;
+	--aiw-warning-bg: #fef3c7;
+	--aiw-warning-border: #fcd34d;
+	--aiw-info: #6366f1;
+	--aiw-info-bg: #eef2ff;
+	--aiw-info-border: #a5b4fc;
+	--aiw-radius: 0.5rem;
+	--aiw-radius-sm: 0.375rem;
+	--aiw-radius-lg: 0.75rem;
+	--aiw-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	--aiw-transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.clustova-aiw.aiw-page {
+	max-width: 1200px;
+	font-family: var(--aiw-font-sans);
+	color: var(--aiw-text);
+	margin-top: 20px;
+}
+
+/* =============================================
+   Header
+   ============================================= */
+.clustova-aiw .aiw-page-header {
+	margin-bottom: 24px;
+}
+
+.clustova-aiw .aiw-page-title {
+	font-size: 1.875rem;
+	font-weight: 700;
+	color: var(--aiw-text);
+	margin: 0;
+	line-height: 1.2;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.clustova-aiw .aiw-page-title .dashicons {
+	font-size: 28px;
+	width: 28px;
+	height: 28px;
+	color: var(--aiw-primary);
+}
+
+.clustova-aiw .aiw-page-subtitle {
+	margin-top: 0.5rem;
+	color: var(--aiw-muted);
+	font-size: 1rem;
+}
+
+/* =============================================
+   Tabs - with Dashicons
+   ============================================= */
+.clustova-aiw .nav-tab-wrapper {
+	border-bottom: 2px solid var(--aiw-border);
+	margin-bottom: 24px;
+	padding: 0;
+	display: flex;
+	gap: 4px;
+}
+
+.clustova-aiw .nav-tab {
+	background: transparent;
+	border: none;
+	border-bottom: 3px solid transparent;
+	color: var(--aiw-muted);
+	font-weight: 500;
+	padding: 12px 18px;
+	margin: 0 0 -2px 0;
+	font-size: 0.95rem;
+	transition: var(--aiw-transition);
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	text-decoration: none;
+}
+
+.clustova-aiw .nav-tab .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
+.clustova-aiw .nav-tab:hover {
+	color: var(--aiw-primary);
+}
+
+.clustova-aiw .nav-tab.nav-tab-active {
+	color: var(--aiw-primary);
+	border-bottom-color: var(--aiw-primary);
+	font-weight: 600;
+}
+
+/* =============================================
+   Cards - Flat Design
+   ============================================= */
+.clustova-aiw .clustova-aiw-card {
+	background: var(--aiw-surface);
+	border: 1px solid var(--aiw-border);
+	border-radius: var(--aiw-radius-lg);
+	padding: 24px;
+	margin-bottom: 24px;
+}
+
+.clustova-aiw .aiw-card-header {
+	margin-bottom: 20px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--aiw-border);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.clustova-aiw .aiw-card-title {
+	font-size: 1.125rem;
+	font-weight: 600;
+	color: var(--aiw-text);
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.clustova-aiw .aiw-card-title .dashicons {
+	font-size: 20px;
+	width: 20px;
+	height: 20px;
+	color: var(--aiw-primary);
+}
+
+.clustova-aiw .aiw-card-desc {
+	margin-top: 4px;
+	color: var(--aiw-muted);
+	font-size: 0.875rem;
+}
+
+/* =============================================
+   Grid System
+   ============================================= */
+.clustova-aiw .aiw-grid {
+	display: grid;
+	gap: 20px;
+}
+
+.clustova-aiw .aiw-grid-2 {
+	grid-template-columns: repeat(2, 1fr);
+}
+
+.clustova-aiw .aiw-grid-3 {
+	grid-template-columns: repeat(3, 1fr);
+}
+
+.clustova-aiw .aiw-grid-4 {
+	grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 768px) {
+	.clustova-aiw .aiw-grid-2,
+	.clustova-aiw .aiw-grid-3,
+	.clustova-aiw .aiw-grid-4 {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* =============================================
+   Fields
+   ============================================= */
+.clustova-aiw .aiw-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.clustova-aiw .aiw-field label {
+	font-weight: 500;
+	font-size: 0.875rem;
+	color: var(--aiw-text);
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.clustova-aiw .aiw-field label .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	color: var(--aiw-muted);
+}
+
+.clustova-aiw input[type="text"],
+.clustova-aiw input[type="password"],
+.clustova-aiw input[type="email"],
+.clustova-aiw input[type="number"],
+.clustova-aiw select,
+.clustova-aiw textarea {
+	width: 100%;
+	padding: 10px 12px;
+	border: 1px solid var(--aiw-border);
+	border-radius: var(--aiw-radius-sm);
+	font-size: 0.95rem;
+	font-family: var(--aiw-font-sans);
+	color: var(--aiw-text);
+	background-color: var(--aiw-surface);
+	transition: var(--aiw-transition);
+	box-sizing: border-box;
+	max-width: 100%;
+}
+
+.clustova-aiw input:focus,
+.clustova-aiw select:focus,
+.clustova-aiw textarea:focus {
+	border-color: var(--aiw-primary);
+	outline: none;
+}
+
+.clustova-aiw .aiw-help {
+	font-size: 0.8rem;
+	color: var(--aiw-muted);
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.clustova-aiw .aiw-field-error {
+	font-size: 0.8rem;
+	color: var(--aiw-danger);
+	margin: 0;
+	min-height: 0;
+	overflow: hidden;
+	transition: all 0.25s ease;
+}
+
+.clustova-aiw .aiw-field-error:not(:empty) {
+	min-height: 20px;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+/* Error State */
+.clustova-aiw .aiw-field.aiw-has-error input,
+.clustova-aiw .aiw-field.aiw-has-error select,
+.clustova-aiw .aiw-field.aiw-has-error textarea {
+	border-color: var(--aiw-danger);
+}
+
+/* =============================================
+   Buttons - Flat Design
+   ============================================= */
+.clustova-aiw .button,
+.clustova-aiw .button-primary {
+	padding: 10px 20px !important;
+	height: auto !important;
+	font-size: 0.95rem !important;
+	border-radius: var(--aiw-radius-sm) !important;
+	font-weight: 500 !important;
+	transition: var(--aiw-transition) !important;
+	cursor: pointer;
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 6px !important;
+	line-height: 1.2 !important;
+}
+
+.clustova-aiw .button .dashicons,
+.clustova-aiw .button-primary .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	line-height: 1;
+}
+
+.clustova-aiw .button-primary {
+	background: var(--aiw-primary) !important;
+	border-color: var(--aiw-primary) !important;
+	color: var(--aiw-primary-text) !important;
+}
+
+.clustova-aiw .button-primary:hover,
+.clustova-aiw .button-primary:focus {
+	background: var(--aiw-primary-hover) !important;
+	border-color: var(--aiw-primary-hover) !important;
+}
+
+.clustova-aiw .button:not(.button-primary) {
+	background: var(--aiw-surface) !important;
+	border: 1px solid var(--aiw-border) !important;
+	color: var(--aiw-text) !important;
+}
+
+.clustova-aiw .button:not(.button-primary):hover {
+	background: var(--aiw-bg) !important;
+	border-color: var(--aiw-primary) !important;
+	color: var(--aiw-primary) !important;
+}
+
+/* Button Variants */
+.clustova-aiw .aiw-btn-danger {
+	color: var(--aiw-danger) !important;
+	border-color: var(--aiw-danger-border) !important;
+}
+
+.clustova-aiw .aiw-btn-danger:hover {
+	background: var(--aiw-danger-bg) !important;
+	border-color: var(--aiw-danger) !important;
+	color: var(--aiw-danger-hover) !important;
+}
+
+.clustova-aiw .aiw-btn-success {
+	color: var(--aiw-success) !important;
+	border-color: var(--aiw-success-border) !important;
+}
+
+.clustova-aiw .aiw-btn-success:hover {
+	background: var(--aiw-success-bg) !important;
+	border-color: var(--aiw-success) !important;
+}
+
+/* Button Loading State */
+.clustova-aiw .aiw-btn-loading {
+	pointer-events: none !important;
+	opacity: 0.85 !important;
+	position: relative !important;
+}
+
+.clustova-aiw .aiw-btn-loading .dashicons {
+	animation: aiw-spin 0.8s linear infinite;
+}
+
+/* Button Success Flash */
+.clustova-aiw .aiw-btn-saved {
+	background: var(--aiw-success) !important;
+	border-color: var(--aiw-success) !important;
+	color: #fff !important;
+	transition: all 0.3s ease !important;
+}
+
+/* Icon-only button (for table actions) */
+.clustova-aiw .aiw-btn-icon {
+	padding: 6px 8px !important;
+	min-width: 32px !important;
+	justify-content: center !important;
+}
+
+.clustova-aiw .aiw-btn-icon .dashicons {
+	margin: 0;
+}
+
+/* Button Group */
+.clustova-aiw .aiw-btn-group {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+/* =============================================
+   Notices - Enhanced with Icons
+   ============================================= */
+.clustova-aiw .aiw-notices {
+	position: fixed;
+	top: 40px;
+	right: 20px;
+	z-index: 9999;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	pointer-events: none;
+}
+
+.clustova-aiw .notice {
+	background: var(--aiw-surface);
+	border-left: 4px solid var(--aiw-primary);
+	border: 1px solid var(--aiw-border);
+	padding: 12px 16px;
+	border-radius: var(--aiw-radius);
+	margin: 0;
+	pointer-events: auto;
+	min-width: 320px;
+	max-width: 420px;
+}
+
+.clustova-aiw .notice p {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+
+.clustova-aiw .notice .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+}
+
+.clustova-aiw .notice-success {
+	border-left-color: var(--aiw-success);
+}
+
+.clustova-aiw .notice-success .dashicons {
+	color: var(--aiw-success);
+}
+
+.clustova-aiw .notice-error {
+	border-left-color: var(--aiw-danger);
+}
+
+.clustova-aiw .notice-error .dashicons {
+	color: var(--aiw-danger);
+}
+
+.clustova-aiw .notice-info {
+	border-left-color: var(--aiw-info);
+}
+
+.clustova-aiw .notice-info .dashicons {
+	color: var(--aiw-info);
+}
+
+/* =============================================
+   Badges - Flat Design
+   ============================================= */
+.clustova-aiw .aiw-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.2;
+	text-transform: capitalize;
+}
+
+.clustova-aiw .aiw-badge .dashicons {
+	font-size: 12px;
+	width: 12px;
+	height: 12px;
+}
+
+.clustova-aiw .aiw-badge-pending {
+	background: var(--aiw-warning-bg);
+	color: #92400e;
+	border: 1px solid var(--aiw-warning-border);
+}
+
+.clustova-aiw .aiw-badge-processing {
+	background: #dbeafe;
+	color: #1e40af;
+	border: 1px solid #93c5fd;
+}
+
+.clustova-aiw .aiw-badge-processing .dashicons {
+	animation: aiw-spin 1s linear infinite;
+}
+
+.clustova-aiw .aiw-badge-completed {
+	background: var(--aiw-success-bg);
+	color: #166534;
+	border: 1px solid var(--aiw-success-border);
+}
+
+.clustova-aiw .aiw-badge-failed {
+	background: var(--aiw-danger-bg);
+	color: #991b1b;
+	border: 1px solid var(--aiw-danger-border);
+}
+
+.clustova-aiw .aiw-badge-cancelled {
+	background: #f1f5f9;
+	color: #475569;
+	border: 1px solid #cbd5e1;
+}
+
+.clustova-aiw .aiw-badge-muted {
+	background: #f1f5f9;
+	color: #94a3b8;
+	border: 1px solid #e2e8f0;
+}
+
+.clustova-aiw .aiw-badge-muted .dashicons {
+	color: #94a3b8;
+}
+
+/* =============================================
+   Tables - Polished
+   ============================================= */
+.clustova-aiw .wp-list-table {
+	border: none;
+}
+
+.clustova-aiw .widefat {
+	border: 1px solid var(--aiw-border);
+	border-radius: var(--aiw-radius);
+	overflow: hidden;
+	border-spacing: 0;
+}
+
+.clustova-aiw .widefat thead th {
+	background: var(--aiw-bg);
+	color: var(--aiw-text);
+	font-weight: 600;
+	border-bottom: 2px solid var(--aiw-border);
+	padding: 12px 16px;
+	font-size: 0.85rem;
+	text-transform: uppercase;
+	letter-spacing: 0.025em;
+}
+
+.clustova-aiw .widefat td {
+	padding: 12px 16px;
+	color: var(--aiw-text);
+	vertical-align: middle;
+}
+
+.clustova-aiw .widefat tbody tr:hover td {
+	background: var(--aiw-bg);
+}
+
+.clustova-aiw .widefat .aiw-table-actions {
+	display: flex;
+	gap: 4px;
+	align-items: center;
+}
+
+/* =============================================
+   Empty State
+   ============================================= */
+.clustova-aiw .aiw-empty-state {
+	text-align: center;
+	padding: 40px 20px;
+	color: var(--aiw-muted);
+}
+
+.clustova-aiw .aiw-empty-state .dashicons {
+	font-size: 48px;
+	width: 48px;
+	height: 48px;
+	color: var(--aiw-border);
+	margin-bottom: 12px;
+}
+
+.clustova-aiw .aiw-empty-state p {
+	font-size: 0.95rem;
+	margin: 0;
+}
+
+/* =============================================
+   Topic Counter
+   ============================================= */
+.clustova-aiw .aiw-topic-count {
+	font-size: 0.8rem;
+	color: var(--aiw-muted);
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.clustova-aiw .aiw-topic-count .dashicons {
+	font-size: 14px;
+	width: 14px;
+	height: 14px;
+}
+
+/* =============================================
+   Success Result
+   ============================================= */
+.clustova-aiw .aiw-result-success {
+	background: var(--aiw-success-bg);
+	border: 1px solid var(--aiw-success-border);
+	border-radius: var(--aiw-radius-sm);
+	padding: 12px 16px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: #166534;
+}
+
+.clustova-aiw .aiw-result-success .dashicons {
+	color: var(--aiw-success);
+	font-size: 20px;
+	width: 20px;
+	height: 20px;
+}
+
+.clustova-aiw .aiw-result-success a {
+	color: #166534;
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+/* =============================================
+   Loading State
+   ============================================= */
+.aiw-loading {
+	position: relative;
+	pointer-events: none;
+	opacity: 0.7;
+}
+
+.aiw-loading::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 20px;
+	height: 20px;
+	margin: -10px 0 0 -10px;
+	border: 2px solid var(--aiw-primary);
+	border-top-color: transparent;
+	border-radius: 50%;
+	animation: aiw-spin 0.8s linear infinite;
+}
+
+@keyframes aiw-spin {
+	to { transform: rotate(360deg); }
+}
+
+/* =============================================
+   Utility Classes
+   ============================================= */
+.clustova-aiw .aiw-flex {
+	display: flex;
+	align-items: center;
+}
+
+.clustova-aiw .aiw-flex-between {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.clustova-aiw .aiw-gap-4 { gap: 4px; }
+.clustova-aiw .aiw-gap-8 { gap: 8px; }
+.clustova-aiw .aiw-gap-12 { gap: 12px; }
+.clustova-aiw .aiw-gap-16 { gap: 16px; }
+
+.clustova-aiw .aiw-mt-0 { margin-top: 0; }
+.clustova-aiw .aiw-mt-4 { margin-top: 4px; }
+.clustova-aiw .aiw-mt-12 { margin-top: 12px; }
+.clustova-aiw .aiw-mt-16 { margin-top: 16px; }
+.clustova-aiw .aiw-mt-20 { margin-top: 20px; }
+.clustova-aiw .aiw-mt-24 { margin-top: 24px; }
+
+.clustova-aiw .aiw-pt-20 { padding-top: 20px; }
+
+.clustova-aiw .aiw-border-top {
+	border-top: 1px solid var(--aiw-border);
+}
+
+.clustova-aiw .aiw-mono {
+	font-family: monospace;
+	font-size: 12px;
+}
+
+.clustova-aiw .aiw-text-muted {
+	color: var(--aiw-muted);
+	font-weight: 500;
+}
+
+.clustova-aiw .aiw-flex-1 {
+	flex: 1;
+}
+
+.clustova-aiw .aiw-description {
+	font-size: 0.8rem;
+	color: var(--aiw-muted);
+	margin-top: 4px;
+}
+
+.clustova-aiw .aiw-label-small {
+	font-size: 0.8rem;
+	color: var(--aiw-muted);
+}
+
+/* =============================================
+   Pagination
+   ============================================= */
+.clustova-aiw .aiw-pagination {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.clustova-aiw .aiw-pagination .aiw-text-muted {
+	font-size: 0.875rem;
+}
+
+/* =============================================
+   Modal Popup - Flat Design
+   ============================================= */
+.clustova-aiw .aiw-modal {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(0, 0, 0, 0.6);
+	z-index: 9999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.clustova-aiw .aiw-modal-content {
+	background: var(--aiw-surface);
+	width: 90%;
+	max-width: 900px;
+	max-height: 90vh;
+	border-radius: var(--aiw-radius-lg);
+	border: 1px solid var(--aiw-border);
+	display: flex;
+	flex-direction: column;
+}
+
+.clustova-aiw .aiw-modal-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 16px 20px;
+	border-bottom: 1px solid var(--aiw-border);
+}
+
+.clustova-aiw .aiw-modal-header h2 {
+	margin: 0;
+	font-size: 1.25rem;
+	color: var(--aiw-text);
+}
+
+.clustova-aiw .aiw-modal-close {
+	background: none;
+	border: none;
+	cursor: pointer;
+	padding: 4px;
+	color: var(--aiw-muted);
+	transition: var(--aiw-transition);
+}
+
+.clustova-aiw .aiw-modal-close:hover {
+	color: var(--aiw-danger);
+}
+
+.clustova-aiw .aiw-modal-body {
+	padding: 20px;
+	overflow-y: auto;
+	flex: 1;
+}
+
+.clustova-aiw .aiw-clickable {
+	cursor: pointer;
+}
+
+.clustova-aiw .aiw-clickable:hover {
+	opacity: 0.8;
+}
+
+/* =============================================
+   Usage Stats - Flat Design
+   ============================================= */
+.clustova-aiw .aiw-usage-summary {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 16px;
+	margin-bottom: 24px;
+}
+
+.clustova-aiw .aiw-stat-box {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 20px;
+	background: var(--aiw-surface);
+	border: 1px solid var(--aiw-border);
+	border-radius: var(--aiw-radius);
+}
+
+.clustova-aiw .aiw-stat-box .dashicons {
+	font-size: 32px;
+	width: 32px;
+	height: 32px;
+	color: var(--aiw-primary);
+}
+
+.clustova-aiw .aiw-stat-content {
+	flex: 1;
+}
+
+.clustova-aiw .aiw-stat-label {
+	margin: 0;
+	font-size: 0.875rem;
+	color: var(--aiw-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.clustova-aiw .aiw-stat-value {
+	margin: 4px 0 0;
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: var(--aiw-text);
+}
+
+.clustova-aiw .aiw-notice-info {
+	background: var(--aiw-info-bg);
+	border: 1px solid var(--aiw-info-border);
+	color: #3730a3;
+	padding: 12px 16px;
+	border-radius: var(--aiw-radius);
+}
+
+.clustova-aiw .aiw-notice-info p {
+	margin: 0;
+}
+
+/* =============================================
+   Logs Table - Horizontal Scroll
+   ============================================= */
+.clustova-aiw .aiw-logs-wrapper {
+	overflow-x: auto;
+	margin-top: 16px;
+	border: 1px solid var(--aiw-border);
+	border-radius: var(--aiw-radius);
+}
+
+.clustova-aiw .aiw-logs-wrapper table {
+	min-width: 800px;
+}
+
+.clustova-aiw .aiw-logs-wrapper table th,
+.clustova-aiw .aiw-logs-wrapper table td {
+	white-space: nowrap;
+}
+
+.clustova-aiw .aiw-logs-wrapper table td:last-child {
+	max-width: 300px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+
