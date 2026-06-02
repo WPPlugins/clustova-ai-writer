@@ -279,6 +279,20 @@ final class Clustova_AI_Writer_REST_API
 		$tone = sanitize_key((string) ($params['tone'] ?? 'professional'));
 		$country = sanitize_key((string) ($params['country'] ?? 'us'));
 
+		// Build custom_instructions from business context stored in Default Settings.
+		// This injects the customer's business name and website info into every generated article.
+		$defaults   = $this->settings->get()['defaults'] ?? [];
+		$business_name = sanitize_text_field((string) ($defaults['business_name'] ?? ''));
+		$blog_info     = sanitize_textarea_field((string) ($defaults['blog_info'] ?? ''));
+		$custom_instructions = '';
+		if ( $business_name !== '' ) {
+			$custom_instructions .= "Business name: {$business_name}. ";
+		}
+		if ( $blog_info !== '' ) {
+			$custom_instructions .= $blog_info;
+		}
+		$custom_instructions = trim($custom_instructions);
+
 		require_once CLUSTOVA_AIW_PLUGIN_DIR . 'includes/class-clustova-api.php';
 		$api = new Clustova_AI_Writer_Clustova_API($this->settings);
 
@@ -334,7 +348,7 @@ final class Clustova_AI_Writer_REST_API
 			}
 
 			// Step 2: Send ALL topics to Clustova in one batch API call
-			$batchResult = $api->batch_generate([
+			$batchPayload = [
 				'topics' => $topics,
 				'content_type' => $content_type,
 				'word_count' => $word_count,
@@ -343,7 +357,11 @@ final class Clustova_AI_Writer_REST_API
 				'tone' => $tone,
 				'serp_enabled' => $serp_enabled,
 				'humanize_enabled' => $humanize_enabled,
-			]);
+			];
+			if ( $custom_instructions !== '' ) {
+				$batchPayload['custom_instructions'] = $custom_instructions;
+			}
+			$batchResult = $api->batch_generate( $batchPayload );
 
 			if (!empty($batchResult['ok'])) {
 				$batchData = $batchResult['data'] ?? $batchResult;
@@ -420,7 +438,7 @@ final class Clustova_AI_Writer_REST_API
 		]);
 
 		// Step 2: Send to Clustova API for batch processing
-		$batchResult = $api->batch_generate([
+		$batchPayload2 = [
 			'topics' => $topics,
 			'content_type' => $content_type,
 			'word_count' => $word_count,
@@ -430,7 +448,11 @@ final class Clustova_AI_Writer_REST_API
 			'model_id' => $model_id,
 			'serp_enabled' => $serp_enabled,
 			'humanize_enabled' => $humanize_enabled,
-		]);
+		];
+		if ( $custom_instructions !== '' ) {
+			$batchPayload2['custom_instructions'] = $custom_instructions;
+		}
+		$batchResult = $api->batch_generate( $batchPayload2 );
 
 		Clustova_AI_Writer_Logger::log('info', 'Batch generate response', $batchResult);
 

@@ -3,7 +3,7 @@
  * Plugin Name: Clustova AI Writer
  * Plugin URI:  https://wordpress.org/plugins/clustova-ai-writer
  * Description: AI-powered content generation integrated with Clustova platform. Generate SEO-optimized articles with SERP intelligence.
- * Version: 2.0.4
+ * Version: 2.1.0
  * Author: Clustova
  * Author URI: https://clustova.com
  * License: GPL-2.0+
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-define('CLUSTOVA_AIW_VERSION', '2.0.4');
+define('CLUSTOVA_AIW_VERSION', '2.1.0');
 define('CLUSTOVA_AIW_PLUGIN_FILE', __FILE__);
 define('CLUSTOVA_AIW_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('CLUSTOVA_AIW_PLUGIN_URL', plugin_dir_url(__FILE__));

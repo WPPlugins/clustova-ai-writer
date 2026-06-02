@@ -4,7 +4,7 @@ Tags: ai content generator, seo content, ai writer, rankmath, yoast seo
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 2.0.4
+Stable tag: 2.1.0
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -270,6 +270,11 @@ No. All API calls are performed in the WordPress admin only (on-demand generatio
 ---
 
 == Changelog ==
+
+= 2.1.0 =
+* Added: Business Name field in Default Settings — the AI uses it to reference your brand naturally in every generated article
+* Added: Business & Website Context textarea in Default Settings — describe your products, services, target audience and niche to personalise generated content to your site
+* Fixed: business context from Default Settings is now correctly sent with every batch and single generate request to the Clustova API
 
 = 2.0.4 =
 * Security: fixed JSON-LD schema output to escape forward slashes (prevents </script> injection via JSON_UNESCAPED_SLASHES)

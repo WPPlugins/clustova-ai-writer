@@ -25,6 +25,7 @@ final class Clustova_AI_Writer_Settings
 				'language' => 'en',
 				'model_id' => '',
 				'tone' => 'professional',
+				'business_name' => '',
 				'blog_info' => '',
 			],
 
@@ -302,6 +303,7 @@ final class Clustova_AI_Writer_Settings
 		$valid_tones = ['professional', 'casual', 'friendly', 'authoritative'];
 		$tone = (string) ($data['defaults']['tone'] ?? 'professional');
 		$data['defaults']['tone'] = in_array($tone, $valid_tones, true) ? $tone : 'professional';
+		$data['defaults']['business_name'] = sanitize_text_field((string) ($data['defaults']['business_name'] ?? ''));
 		$data['defaults']['blog_info'] = sanitize_textarea_field((string) ($data['defaults']['blog_info'] ?? ''));
 
 		$scheduled = sanitize_text_field((string) ($data['defaults']['scheduled_date'] ?? ''));

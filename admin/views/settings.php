@@ -215,10 +215,17 @@ $clustova_aiw_has_api_key = $this->settings->has_api_key();
 					</td>
 				</tr>
 				<tr>
-					<th><label for="cl-default-blog-info">Blog / Website Info</label></th>
+					<th><label for="cl-default-business-name">Business Name</label></th>
 					<td>
-						<textarea id="cl-default-blog-info" class="large-text" rows="4" placeholder="Describe your blog or website to help the AI generate more relevant content..."><?php echo esc_textarea($settings['defaults']['blog_info'] ?? ''); ?></textarea>
-						<p class="description">This information is used to tailor content to your site's niche and audience.</p>
+						<input type="text" id="cl-default-business-name" class="regular-text" value="<?php echo esc_attr($settings['defaults']['business_name'] ?? ''); ?>" placeholder="e.g. XYZ Billboard Co." />
+						<p class="description">Your business or brand name. The AI will mention it naturally when writing content about your industry.</p>
+					</td>
+				</tr>
+				<tr>
+					<th><label for="cl-default-blog-info">Business &amp; Website Context</label></th>
+					<td>
+						<textarea id="cl-default-blog-info" class="large-text" rows="5" placeholder="Describe your business, products/services and target audience. Example: We are XYZ Billboard Co., a billboard advertising company in New York and New Jersey. We sell and rent billboard space for businesses."><?php echo esc_textarea($settings['defaults']['blog_info'] ?? ''); ?></textarea>
+						<p class="description">Injected into every article so the AI can reference your business, products and audience naturally. Include: what you sell, who your customers are, your niche or location.</p>
 					</td>
 				</tr>
 				<tr>
