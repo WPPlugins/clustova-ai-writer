@@ -41,6 +41,7 @@ final class Clustova_AI_Writer_Post_Generator
 		$scheduled_date = sanitize_text_field((string) ($args['scheduled_date'] ?? $settings['defaults']['scheduled_date'] ?? ''));
 		$language = sanitize_text_field((string) ($args['language'] ?? $settings['defaults']['language'] ?? 'en'));
 		$country = sanitize_key((string) ($args['country'] ?? $settings['defaults']['country'] ?? 'us'));
+		$include_faq = (bool) ($args['include_faq'] ?? $settings['defaults']['include_faq'] ?? true);
 
 		$focus_keyword = sanitize_text_field((string) ($args['focus_keyword'] ?? ''));
 		if ($focus_keyword === '') {
@@ -75,9 +76,11 @@ final class Clustova_AI_Writer_Post_Generator
 			'focus_keyword' => $focus_keyword,
 			'language' => $language,
 			'country' => $country,
+			'model_id' => sanitize_text_field((string) ($args['model_id'] ?? $settings['defaults']['model_id'] ?? '')),
 			'serp_enabled' => $serp_enabled,
 			'humanize_enabled' => $humanize_enabled,
 			'tone' => $humanize_tone,
+			'include_faq' => $include_faq,
 		]);
 
 		if (empty($result['ok'])) {

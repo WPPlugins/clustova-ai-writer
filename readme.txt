@@ -3,8 +3,8 @@ Contributors: phpdocs, clustova
 Tags: ai content generator, seo content, ai writer, rankmath, yoast seo
 Requires at least: 6.3
 Tested up to: 7.0
-Requires PHP: 8.1
-Stable tag: 2.1.1
+Requires PHP: 7.4
+Stable tag: 2.1.16
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,7 +54,16 @@ Generated posts are delivered with complete SEO metadata pre-written and automat
 - JSON-LD schema markup (Article, HowTo, Product)
 
 **Bulk Content Queue**
-Add multiple topics — one per line — and queue them all in a single click. The bulk processor works through the queue automatically using an external server , publishing each post as a draft when ready.
+Add multiple topics — one per line — and queue them all in a single click. The bulk processor works through the queue automatically using an external server, publishing each post as a draft when ready.
+
+**Rewrite Existing Content**
+Rewrite existing WordPress blog posts and WooCommerce product descriptions from the Posts or Products admin list. Single-item rewrite actions open a settings popup for rewrite mode, tone, target word count, excerpt or short-description updates, SEO metadata updates, and optional title updates.
+
+**Bulk Post and Product Rewrites**
+Select multiple posts or WooCommerce products from the WordPress list table, choose **Rewrite selected with Clustova**, and queue them for background processing. The rewrite queue tracks status, filters by item name, date, and status, and keeps each item visible until it completes or is deleted.
+
+**Safe WooCommerce Product Rewriting**
+WooCommerce product rewrites update long descriptions, short descriptions, and SEO metadata while preserving commerce-critical product data. Product price, SKU, stock, variations, shipping settings, and attributes are never changed by the rewrite workflow.
 
 **30+ Languages**
 Generate content in English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Russian, Arabic, Hindi, Chinese (Simplified), Chinese (Traditional), Japanese, Korean, Turkish, Swedish, Norwegian, Danish, Finnish, Romanian, Hungarian, Czech, Slovak, Bulgarian, Croatian, Serbian, Ukrainian, Greek, Thai, Vietnamese, Indonesian, Malay, and Tagalog.
@@ -180,6 +189,33 @@ For bulk workflows, step 3 becomes: add topics to the queue and let the server d
 5. Monitor the progress indicator — generation typically takes 30–90 seconds/per article
 6. When complete, click **View Post** to review the draft in the editor
 
+= Rewriting a Blog Post =
+
+1. Go to **Posts → All Posts**
+2. Hover over the post you want to improve
+3. Click **Rewrite with Clustova**
+4. Choose the rewrite mode, tone, target word count, and whether to update the excerpt, SEO metadata, or title
+5. Click **Rewrite**
+6. When complete, review the updated post in the editor
+
+= Rewriting a WooCommerce Product =
+
+1. Go to **Products → All Products**
+2. Hover over the product you want to improve
+3. Click **Rewrite with Clustova**
+4. Choose the rewrite mode, tone, target word count, and whether to update the short description and SEO metadata
+5. Click **Rewrite**
+6. Review the updated product description. Product price, SKU, stock, variations, shipping settings, and attributes are preserved.
+
+= Bulk Rewriting Posts or Products =
+
+1. Go to **Posts → All Posts** or **Products → All Products**
+2. Select the items you want to rewrite
+3. Choose **Rewrite selected with Clustova** from the bulk actions menu
+4. Click **Apply**
+5. Choose rewrite settings in the popup and click **Queue and start**
+6. Go to **Clustova AI Writer → Rewrite Queue** to monitor progress, refresh status, process stalled items, filter jobs, or delete queue entries
+
 
 = Viewing Usage Statistics =
 
@@ -196,7 +232,7 @@ This plugin communicates with the Clustova API to perform content generation. No
 **Clustova API (clustova.com)**
 
 - **Purpose:** End-to-end content generation pipeline. Receives topic parameters, performs live SERP analysis, generates AI-written content, humanizes output, builds SEO metadata, and returns the completed article.
-- **Data sent per request:** Topic text, content type, target word count, language code, writing tone, target country code, SERP enabled flag, humanization enabled flag, and blog context (if configured).
+- **Data sent per request:** Topic text, content type, target word count, language code, writing tone, target country code, SERP enabled flag, humanization enabled flag, and blog context (if configured). For rewrite requests, the selected existing post or product title, content, excerpt or short description, taxonomy labels, SKU and product attributes may be sent so Clustova can rewrite the content safely.
 - **Authentication:** Your Site API Key is sent with every request via the `X-Site-API-Key` header.
 - **Data NOT sent:** WordPress user data, visitor data, personal data, passwords, or any information not listed above.
 - **Third-party AI providers:** The Clustova platform may use AI providers (such as OpenAI, Anthropic, Google, and others) to generate content. These providers receive only the content generation prompt. No WordPress site data or personal information is passed to them.
@@ -233,6 +269,18 @@ RankMath and Yoast SEO. When either plugin is active, Clustova AI Writer automat
 
 Single post generation typically takes between 30 and 90 seconds, depending on word count, SERP analysis and humanization. Bulk queue items are processed in the background by the server scheduler.
 
+= Can I rewrite existing blog posts? =
+
+Yes. Open **Posts → All Posts**, click **Rewrite with Clustova** on a post row, choose the rewrite settings, and run the rewrite. The plugin stores a backup before updating the content.
+
+= Can I rewrite WooCommerce products? =
+
+Yes. Open **Products → All Products**, click **Rewrite with Clustova** on a product row, and choose the rewrite settings. The plugin can update product descriptions, short descriptions, and SEO metadata while preserving price, SKU, stock, variations, shipping settings, and attributes.
+
+= Can I rewrite many posts or products at once? =
+
+Yes. Use the WordPress bulk action menu on the Posts or Products list, choose **Rewrite selected with Clustova**, and monitor the items under **Clustova AI Writer → Rewrite Queue**.
+
 
 = What is SERP intelligence and why does it matter? =
 
@@ -257,7 +305,7 @@ Your Site API Key is stored in the WordPress options table and is transmitted to
 
 = Does this plugin slow down my site? =
 
-No. All API calls are performed in the WordPress admin only (on-demand generation or background ). No Clustova API calls are made on the front end of your site.
+No. All API calls are performed in the WordPress admin only for on-demand generation, rewrite requests, or background queue processing. No Clustova API calls are made on the front end of your site.
 
 ---
 
@@ -266,10 +314,63 @@ No. All API calls are performed in the WordPress admin only (on-demand generatio
 1. **Content Generator** — Enter a topic, configure content settings, and generate a post in one click.
 2. **Settings — API Configuration** — Connect your Clustova Site API Key and test the connection.
 3. **Settings — Default Content Settings** — Configure language, country, word count, tone, and post defaults.
+4. **Rewrite Popup** — Rewrite a single blog post or WooCommerce product with custom mode, tone, length, excerpt, and SEO settings.
+5. **Rewrite Queue** — Monitor bulk post and product rewrites with filters, status badges, and queue actions.
 
 ---
 
 == Changelog ==
+
+= 2.1.16 =
+* Added: documented single blog post rewrites, single WooCommerce product rewrites, and bulk rewrite queue workflows in the plugin readme.
+* Fixed: malformed JSON fragments and markdown emphasis are cleaned from rewritten product and post descriptions before saving.
+
+= 2.1.15 =
+* Fixed: product and post bulk rewrite actions reliably open the rewrite settings popup before queueing.
+
+= 2.1.14 =
+* Fixed: queued bulk rewrites now process correctly in the background after the original authorized bulk action creates the jobs.
+
+= 2.1.13 =
+* Improved: rewrite queue refresh, processing, deletion, filtering, pagination, and auto-updates now run with AJAX without reloading the admin page.
+
+= 2.1.12 =
+* Fixed: Plugin Check warnings for rewrite queue filter nonces and documented safe prepared SQL filter queries.
+
+= 2.1.11 =
+* Fixed: blog post rewrites now use the same wrapped-response cleanup and fallback field handling as WooCommerce product rewrites.
+
+= 2.1.10 =
+* Improved: rewrite queue filters now include paginated results with per-page controls and preserved filter state.
+
+= 2.1.9 =
+* Improved: rewrite queue page now matches the plugin admin UI with name, date, and status filters plus icon-based actions.
+
+= 2.1.8 =
+* Improved: bulk post and product rewrites now open the rewrite settings modal, queue selected items, and start background processing automatically.
+
+= 2.1.7 =
+* Fixed: WooCommerce product rewrites now save the extracted short description instead of a wrapped JSON response.
+
+= 2.1.6 =
+* Fixed: rewrite responses that contain JSON-looking wrapper text are cleaned before saving post or product content.
+
+= 2.1.5 =
+* Fixed: rewrite requests now normalize WordPress and WooCommerce taxonomy/attribute data before sending it to Clustova.
+* Improved: rewrite errors now show validation details when the API rejects a request body.
+
+= 2.1.4 =
+* Improved: single post and product rewrites are now recorded in the local rewrite queue with status details.
+* Improved: completed rewrite queue items store the related Clustova backend job ID for dashboard cross-reference.
+
+= 2.1.3 =
+* Improved: rewrite modal now shows inline progress and API error messages so failed rewrites are visible immediately.
+
+= 2.1.2 =
+* Added: rewrite actions for existing WordPress posts and WooCommerce products.
+* Added: rewrite queue for bulk selected posts and products.
+* Added: content backups before rewriting existing content.
+* Added: dedicated Clustova backend rewrite endpoints for product and post rewrites.
 
 = 2.1.1 =
 * Added: automatic FAQPage JSON-LD schema generated from the article's FAQ section (drives Google rich results and AI Overview citations)

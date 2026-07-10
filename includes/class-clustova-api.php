@@ -39,11 +39,15 @@ final class Clustova_AI_Writer_Clustova_API
 			'country' => sanitize_key((string) ($params['country'] ?? 'us')),
 			'serp_enabled' => true,
 			'humanize_enabled' => true,
+			'include_faq' => (bool) ($params['include_faq'] ?? true),
 			'blog_info' => $blog_info !== '' ? $blog_info : null,
 		];
 
 		if (!empty($params['model_id'])) {
 			$body['model_id'] = sanitize_text_field((string) $params['model_id']);
+		}
+		if (!empty($params['custom_instructions'])) {
+			$body['custom_instructions'] = sanitize_textarea_field((string) $params['custom_instructions']);
 		}
 
 		if ($body['blog_info'] === null) {
@@ -59,7 +63,7 @@ final class Clustova_AI_Writer_Clustova_API
 
 		Clustova_AI_Writer_Logger::log('info', 'Clustova API generate request', ['endpoint' => $endpoint, 'topic' => $body['topic']]);
 
-		$response = wp_safe_remote_post($endpoint, [
+		$response = $this->safe_remote_post($endpoint, [
 			'timeout' => $this->timeout,
 			'headers' => [
 				'Content-Type' => 'application/json',
@@ -107,6 +111,87 @@ final class Clustova_AI_Writer_Clustova_API
 		return [
 			'ok' => true,
 			'data' => $result,
+		];
+	}
+
+	public function rewrite_product(array $payload): array
+	{
+		return $this->post_rewrite_request('wp/products/rewrite', $payload);
+	}
+
+	public function rewrite_post(array $payload): array
+	{
+		return $this->post_rewrite_request('wp/posts/rewrite', $payload);
+	}
+
+	private function extract_api_error_message($data, string $fallback): string
+	{
+		if (!is_array($data)) {
+			return $fallback;
+		}
+
+		$error = $data['error'] ?? $data['message'] ?? $fallback;
+		$message = '';
+		if (is_array($error)) {
+			$message = isset($error['message']) ? (string) $error['message'] : wp_json_encode($error);
+			if (!empty($error['details']) && is_array($error['details'])) {
+				$detail_messages = [];
+				foreach ($error['details'] as $field => $detail) {
+					$detail_messages[] = sprintf('%s: %s', (string) $field, is_scalar($detail) ? (string) $detail : wp_json_encode($detail));
+				}
+				if (!empty($detail_messages)) {
+					$message .= ' (' . implode('; ', $detail_messages) . ')';
+				}
+			}
+		} elseif (is_object($error)) {
+			$message = isset($error->message) ? (string) $error->message : wp_json_encode($error);
+		} else {
+			$message = (string) $error;
+		}
+
+		return $message !== '' ? $message : $fallback;
+	}
+
+	private function post_rewrite_request(string $path, array $payload): array
+	{
+		$url = $this->settings->get_api_url();
+		$key = $this->settings->get_api_key();
+
+		if (empty($url) || empty($key)) {
+			return ['ok' => false, 'error' => 'Clustova API URL or key not configured.'];
+		}
+
+		$endpoint = trailingslashit($url) . ltrim($path, '/');
+		$response = $this->safe_remote_post($endpoint, [
+			'timeout' => $this->timeout,
+			'headers' => [
+				'Content-Type' => 'application/json',
+				'X-Site-API-Key' => $key,
+			],
+			'body' => wp_json_encode($payload),
+		]);
+
+		if (is_wp_error($response)) {
+			Clustova_AI_Writer_Logger::log('error', 'Clustova rewrite request failed', ['error' => $response->get_error_message()]);
+			return ['ok' => false, 'error' => $response->get_error_message()];
+		}
+
+		$code = wp_remote_retrieve_response_code($response);
+		$data = json_decode(wp_remote_retrieve_body($response), true);
+		if ($code !== 200) {
+			$error = $this->extract_api_error_message($data, "HTTP {$code}");
+			Clustova_AI_Writer_Logger::log('error', 'Clustova rewrite error response', ['code' => $code, 'error' => (string) $error]);
+			return ['ok' => false, 'error' => (string) $error];
+		}
+
+		if (empty($data['ok']) && empty($data['success']) && empty($data['data'])) {
+			$error = $this->extract_api_error_message($data, 'Unknown API error');
+			return ['ok' => false, 'error' => (string) $error];
+		}
+
+		return [
+			'ok' => true,
+			'data' => $data['data'] ?? $data,
 		];
 	}
 
@@ -176,6 +261,8 @@ final class Clustova_AI_Writer_Clustova_API
 		$immediateModels = [];
 		$batchModels = [];
 		$flatModels = [];
+		$modelAccess = [];
+		$pipelineDefaults = [];
 		$endpoints = [
 			trailingslashit($url) . 'wp/models',
 			trailingslashit($url) . 'models',
@@ -201,7 +288,7 @@ final class Clustova_AI_Writer_Clustova_API
 			
 			if ($code !== 200) {
 				$body = json_decode(wp_remote_retrieve_body($response), true);
-				$lastError = (string) ($body['error'] ?? $body['message'] ?? "HTTP {$code}");
+				$lastError = $this->normalize_error_message($body['error'] ?? $body['message'] ?? "HTTP {$code}");
 				Clustova_AI_Writer_Logger::log('warning', 'Models endpoint returned error', ['endpoint' => $endpoint, 'code' => $code, 'error' => $lastError]);
 				continue;
 			}
@@ -209,8 +296,6 @@ final class Clustova_AI_Writer_Clustova_API
 			$data = json_decode(wp_remote_retrieve_body($response), true);
 
 			// Extract model_access and pipeline_defaults from API response
-			$modelAccess = [];
-			$pipelineDefaults = [];
 			if (isset($data['data']['model_access']) && is_array($data['data']['model_access'])) {
 				$modelAccess = $data['data']['model_access'];
 			} elseif (isset($data['model_access']) && is_array($data['model_access'])) {
@@ -313,6 +398,59 @@ final class Clustova_AI_Writer_Clustova_API
 		return $out;
 	}
 
+	private function normalize_error_message($error): string
+	{
+		if (is_array($error)) {
+			return (string) ($error['message'] ?? wp_json_encode($error));
+		}
+		if (is_object($error)) {
+			return (string) ($error->message ?? wp_json_encode($error));
+		}
+		return (string) $error;
+	}
+
+	private function safe_remote_post(string $url, array $args)
+	{
+		if (!$this->is_debug_loopback_url($url)) {
+			return wp_safe_remote_post($url, $args);
+		}
+
+		$parsed = wp_parse_url($url);
+		$port = isset($parsed['port']) ? (int) $parsed['port'] : 0;
+		$allow_host = static function ($external, $host, $request_url) use ($url) {
+			if ($request_url === $url && in_array($host, ['localhost', '127.0.0.1'], true)) {
+				return true;
+			}
+			return $external;
+		};
+		$allow_port = static function ($ports, $host, $request_url) use ($url, $port) {
+			if ($request_url === $url && $port > 0 && in_array($host, ['localhost', '127.0.0.1'], true)) {
+				$ports[] = $port;
+				return array_values(array_unique(array_map('intval', $ports)));
+			}
+			return $ports;
+		};
+
+		add_filter('http_request_host_is_external', $allow_host, 10, 3);
+		add_filter('http_allowed_safe_ports', $allow_port, 10, 3);
+		try {
+			return wp_safe_remote_post($url, $args);
+		} finally {
+			remove_filter('http_allowed_safe_ports', $allow_port, 10);
+			remove_filter('http_request_host_is_external', $allow_host, 10);
+		}
+	}
+
+	private function is_debug_loopback_url(string $url): bool
+	{
+		if (!defined('WP_DEBUG') || !WP_DEBUG) {
+			return false;
+		}
+		$parsed = wp_parse_url($url);
+		$host = strtolower((string) ($parsed['host'] ?? ''));
+		return in_array($host, ['localhost', '127.0.0.1'], true);
+	}
+
 	public function get_usage(): array
 	{
 		$url = $this->settings->get_api_url();
@@ -340,7 +478,7 @@ final class Clustova_AI_Writer_Clustova_API
 		$data = json_decode(wp_remote_retrieve_body($response), true);
 
 		if ($code !== 200) {
-			$error = (string) ($data['error'] ?? $data['message'] ?? "HTTP {$code}");
+			$error = $this->normalize_error_message($data['error'] ?? $data['message'] ?? "HTTP {$code}");
 			return ['ok' => false, 'error' => $error];
 		}
 
@@ -374,11 +512,15 @@ final class Clustova_AI_Writer_Clustova_API
 			'country' => sanitize_key((string) ($params['country'] ?? 'us')),
 			'serp_enabled' => true,
 			'humanize_enabled' => true,
+			'include_faq' => (bool) ($params['include_faq'] ?? true),
 			'blog_info' => $blog_info !== '' ? $blog_info : null,
 		];
 
 		if (!empty($params['model_id'])) {
 			$body['model_id'] = sanitize_text_field((string) $params['model_id']);
+		}
+		if (!empty($params['custom_instructions'])) {
+			$body['custom_instructions'] = sanitize_textarea_field((string) $params['custom_instructions']);
 		}
 
 		if ($body['blog_info'] === null) {
@@ -395,7 +537,7 @@ final class Clustova_AI_Writer_Clustova_API
 			'body' => $body,
 		]);
 
-		$response = wp_safe_remote_post($endpoint, [
+		$response = $this->safe_remote_post($endpoint, [
 			'timeout' => 300,
 			'headers' => [
 				'Content-Type' => 'application/json',

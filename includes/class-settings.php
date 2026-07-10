@@ -7,12 +7,13 @@ if (!defined('ABSPATH')) {
 final class Clustova_AI_Writer_Settings
 {
 	private string $option_name = 'clustova_aiw_settings';
+	private string $default_api_url = 'https://api.clustova.com/api/v1';
 
 	public function defaults(): array
 	{
 		return [
 			'api' => [
-				'url' => 'https://api.clustova.com/api/v1',
+				'url' => $this->default_api_url,
 				'key' => '',
 			],
 			'defaults' => [
@@ -27,6 +28,7 @@ final class Clustova_AI_Writer_Settings
 				'tone' => 'professional',
 				'business_name' => '',
 				'blog_info' => '',
+				'include_faq' => true,
 			],
 
 			'bulk' => [
@@ -50,7 +52,7 @@ final class Clustova_AI_Writer_Settings
 			update_option($this->option_name, $this->defaults());
 			return;
 		}
-		update_option($this->option_name, $this->merge_defaults($current));
+		update_option($this->option_name, $this->sanitize($this->merge_defaults($current)));
 	}
 
 	public function get_all(): array
@@ -74,8 +76,7 @@ final class Clustova_AI_Writer_Settings
 	public function get_api_url(): string
 	{
 		$all = $this->get_all();
-		$url = (string) ($all['api']['url'] ?? '');
-		return $url !== '' ? $url : 'https://api.clustova.com/api/v1';
+		return $this->normalize_api_url((string) ($all['api']['url'] ?? ''));
 	}
 
 	public function get_api_key(): string
@@ -289,7 +290,7 @@ final class Clustova_AI_Writer_Settings
 		$data = array_replace_recursive($defaults, $data);
 
 		// API settings (Clustova)
-		$data['api']['url'] = esc_url_raw((string) ($data['api']['url'] ?? ''));
+		$data['api']['url'] = $this->normalize_api_url((string) ($data['api']['url'] ?? ''));
 		$data['api']['key'] = sanitize_text_field((string) ($data['api']['key'] ?? ''));
 
 		// Defaults
@@ -305,6 +306,7 @@ final class Clustova_AI_Writer_Settings
 		$data['defaults']['tone'] = in_array($tone, $valid_tones, true) ? $tone : 'professional';
 		$data['defaults']['business_name'] = sanitize_text_field((string) ($data['defaults']['business_name'] ?? ''));
 		$data['defaults']['blog_info'] = sanitize_textarea_field((string) ($data['defaults']['blog_info'] ?? ''));
+		$data['defaults']['include_faq'] = (bool) ($data['defaults']['include_faq'] ?? true);
 
 		$scheduled = sanitize_text_field((string) ($data['defaults']['scheduled_date'] ?? ''));
 		if ($scheduled !== '') {
@@ -334,5 +336,29 @@ final class Clustova_AI_Writer_Settings
 		$data['tracking']['enabled'] = (bool) ($data['tracking']['enabled'] ?? true);
 
 		return $data;
+	}
+
+	private function normalize_api_url(string $url): string
+	{
+		$url = esc_url_raw(trim($url));
+		if ($url === '') {
+			return $this->default_api_url;
+		}
+		if ($this->is_loopback_url($url) && !$this->is_local_api_allowed()) {
+			return $this->default_api_url;
+		}
+		return untrailingslashit($url);
+	}
+
+	private function is_loopback_url(string $url): bool
+	{
+		$parsed = wp_parse_url($url);
+		$host = strtolower((string) ($parsed['host'] ?? ''));
+		return in_array($host, ['localhost', '127.0.0.1', '::1'], true);
+	}
+
+	private function is_local_api_allowed(): bool
+	{
+		return defined('CLUSTOVA_AIW_ALLOW_LOCAL_API') && CLUSTOVA_AIW_ALLOW_LOCAL_API;
 	}
 }

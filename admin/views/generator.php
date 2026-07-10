@@ -30,17 +30,18 @@ if (!defined('ABSPATH')) {
 				<label for="aiw-bulk-content-type"><span class="dashicons dashicons-media-document"></span>Content
 					Type</label>
 				<select id="aiw-bulk-content-type">
-					<option value="blog_post" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'blog_post'); ?>>Blog Post</option>
-					<option value="tutorial" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'tutorial'); ?>>Tutorial</option>
-					<option value="product_description" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'product_description'); ?>>Product Description</option>
-					<option value="news" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'news'); ?>>News Article</option>
-					<option value="review" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'review'); ?>>Review</option>
-					<option value="comparison" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'comparison'); ?>>Comparison</option>
-					<option value="howto" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'howto'); ?>>How-To Guide</option>
-					<option value="listicle" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'listicle'); ?>>Listicle</option>
-					<option value="product" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'product'); ?>>Product Page</option>
-					<option value="affiliate" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'affiliate'); ?>>Affiliate Content</option>
+					<option value="blog_post" data-min="800" data-max="2500" data-suggested="1500" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'blog_post'); ?>>Blog Post</option>
+					<option value="tutorial" data-min="1000" data-max="3000" data-suggested="2000" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'tutorial'); ?>>Tutorial</option>
+					<option value="product_description" data-min="150" data-max="800" data-suggested="500" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'product_description'); ?>>Product Description</option>
+					<option value="news" data-min="300" data-max="1200" data-suggested="700" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'news'); ?>>News Article</option>
+					<option value="review" data-min="800" data-max="2500" data-suggested="1500" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'review'); ?>>Review</option>
+					<option value="comparison" data-min="1000" data-max="3000" data-suggested="2000" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'comparison'); ?>>Comparison</option>
+					<option value="howto" data-min="800" data-max="2500" data-suggested="1800" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'howto'); ?>>How-To Guide</option>
+					<option value="listicle" data-min="1000" data-max="3000" data-suggested="2000" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'listicle'); ?>>Listicle</option>
+					<option value="product" data-min="300" data-max="1200" data-suggested="800" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'product'); ?>>Product Page</option>
+					<option value="affiliate" data-min="1000" data-max="3000" data-suggested="2000" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', 'affiliate'); ?>>Affiliate Content</option>
 				</select>
+				<p class="aiw-help" id="aiw-bulk-wordcount-help"></p>
 				<p class="aiw-field-error" data-aiw-error-for="aiw-bulk-content-type"></p>
 			</div>
 			<div class="aiw-field" data-aiw-field="bulk_country">
@@ -117,9 +118,17 @@ if (!defined('ABSPATH')) {
 			<div class="aiw-field" data-aiw-field="bulk_word_count">
 				<label for="aiw-bulk-wordcount"><span class="dashicons dashicons-editor-spellcheck"></span>Word
 					Count</label>
-				<input id="aiw-bulk-wordcount" type="number" min="300" step="100"
+				<input id="aiw-bulk-wordcount" type="number" min="150" max="3000" step="50"
 					value="<?php echo esc_attr((string) $settings['defaults']['word_count']); ?>" />
 				<p class="aiw-field-error" data-aiw-error-for="aiw-bulk-wordcount"></p>
+			</div>
+			<div class="aiw-field" data-aiw-field="bulk_include_faq">
+				<label for="aiw-bulk-include-faq">FAQs</label>
+				<label>
+					<input id="aiw-bulk-include-faq" type="checkbox" value="1" <?php checked((bool) ($settings['defaults']['include_faq'] ?? true)); ?> />
+					Include FAQs
+				</label>
+				<p class="aiw-help">FAQs are included only when they fit within the word limit.</p>
 			</div>
 			<div class="aiw-field" data-aiw-field="bulk_tone">
 				<label for="aiw-bulk-tone">Tone</label>

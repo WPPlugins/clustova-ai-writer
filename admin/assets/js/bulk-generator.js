@@ -78,6 +78,35 @@
 		wordCountInput.addEventListener('change', updateTotalWordsEstimate)
 	}
 
+	function updateBulkWordCountForType(resetToSuggested) {
+		const typeEl = document.getElementById('aiw-bulk-content-type')
+		const wordEl = document.getElementById('aiw-bulk-wordcount')
+		const helpEl = document.getElementById('aiw-bulk-wordcount-help')
+		const option = typeEl?.selectedOptions?.[0]
+		if (!option || !wordEl) return
+		const min = parseInt(option.getAttribute('data-min') || '300', 10)
+		const max = parseInt(option.getAttribute('data-max') || '3000', 10)
+		const suggested = parseInt(option.getAttribute('data-suggested') || String(min), 10)
+		wordEl.min = String(min)
+		wordEl.max = String(max)
+		wordEl.step = '50'
+		if (resetToSuggested) {
+			wordEl.value = String(suggested)
+		} else {
+			const current = parseInt(wordEl.value || String(suggested), 10)
+			wordEl.value = String(Math.min(max, Math.max(min, Number.isFinite(current) ? current : suggested)))
+		}
+		if (helpEl) {
+			helpEl.textContent = 'Suggested ' + suggested.toLocaleString() + ' words. Min ' + min.toLocaleString() + ', max ' + max.toLocaleString() + '.'
+		}
+		updateTotalWordsEstimate()
+	}
+
+	const bulkTypeEl = document.getElementById('aiw-bulk-content-type')
+	if (bulkTypeEl) bulkTypeEl.addEventListener('change', () => updateBulkWordCountForType(true))
+	if (wordCountInput) wordCountInput.addEventListener('blur', () => updateBulkWordCountForType(false))
+	updateBulkWordCountForType(false)
+
 	function validateInputs({ requireTopics } = { requireTopics: false }) {
 		clearFieldErrors(document)
 		const errors = []
@@ -90,8 +119,11 @@
 			}
 		}
 		const wc = parseInt(document.getElementById('aiw-bulk-wordcount')?.value || '2000', 10)
-		if (!Number.isFinite(wc) || wc < 300 || wc > 20000) {
-			errors.push({ field: 'aiw-bulk-wordcount', message: 'Word count must be between 300 and 20,000.' })
+		const option = document.getElementById('aiw-bulk-content-type')?.selectedOptions?.[0]
+		const min = parseInt(option?.getAttribute('data-min') || '300', 10)
+		const max = parseInt(option?.getAttribute('data-max') || '3000', 10)
+		if (!Number.isFinite(wc) || wc < min || wc > max) {
+			errors.push({ field: 'aiw-bulk-wordcount', message: 'Word count must be between ' + min.toLocaleString() + ' and ' + max.toLocaleString() + ' for this content type.' })
 		}
 		if (!hasApiKey()) {
 			errors.push({ field: 'aiw-bulk-model', message: 'Configure your Clustova API key in Settings first.' })
@@ -105,7 +137,10 @@
 
 	addBlurValidation('aiw-bulk-wordcount', (val) => {
 		const n = parseInt(val, 10)
-		if (!Number.isFinite(n) || n < 300 || n > 20000) return 'Word count must be between 300 and 20,000.'
+		const option = document.getElementById('aiw-bulk-content-type')?.selectedOptions?.[0]
+		const min = parseInt(option?.getAttribute('data-min') || '300', 10)
+		const max = parseInt(option?.getAttribute('data-max') || '3000', 10)
+		if (!Number.isFinite(n) || n < min || n > max) return 'Word count must be between ' + min.toLocaleString() + ' and ' + max.toLocaleString() + ' for this content type.'
 		return null
 	})
 
@@ -358,6 +393,7 @@
 					category_id: categoryId,
 					serp_enabled: true,
 					humanize_enabled: true,
+					include_faq: !!document.getElementById('aiw-bulk-include-faq')?.checked,
 					processing_mode: 'direct',
 				};
 				if (canSelectModel && modelId) body.model_id = modelId;

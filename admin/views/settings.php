@@ -66,16 +66,16 @@ $clustova_aiw_has_api_key = $this->settings->has_api_key();
 			
 			<?php
 			$clustova_aiw_content_types = [
-				'blog_post' => 'Blog Post',
-				'tutorial' => 'Tutorial',
-				'product_description' => 'Product Description',
-				'news' => 'News Article',
-				'review' => 'Review',
-				'comparison' => 'Comparison',
-				'howto' => 'How-To Guide',
-				'listicle' => 'Listicle',
-				'product' => 'Product Page',
-				'affiliate' => 'Affiliate Content',
+				'blog_post' => ['label' => 'Blog Post', 'min' => 800, 'max' => 2500, 'suggested' => 1500],
+				'tutorial' => ['label' => 'Tutorial', 'min' => 1000, 'max' => 3000, 'suggested' => 2000],
+				'product_description' => ['label' => 'Product Description', 'min' => 150, 'max' => 800, 'suggested' => 500],
+				'news' => ['label' => 'News Article', 'min' => 300, 'max' => 1200, 'suggested' => 700],
+				'review' => ['label' => 'Review', 'min' => 800, 'max' => 2500, 'suggested' => 1500],
+				'comparison' => ['label' => 'Comparison', 'min' => 1000, 'max' => 3000, 'suggested' => 2000],
+				'howto' => ['label' => 'How-To Guide', 'min' => 800, 'max' => 2500, 'suggested' => 1800],
+				'listicle' => ['label' => 'Listicle', 'min' => 1000, 'max' => 3000, 'suggested' => 2000],
+				'product' => ['label' => 'Product Page', 'min' => 300, 'max' => 1200, 'suggested' => 800],
+				'affiliate' => ['label' => 'Affiliate Content', 'min' => 1000, 'max' => 3000, 'suggested' => 2000],
 			];
 			$clustova_aiw_categories = get_categories(['hide_empty' => false]);
 			?>
@@ -85,12 +85,13 @@ $clustova_aiw_has_api_key = $this->settings->has_api_key();
 					<th><label for="cl-default-content-type">Content Type</label></th>
 					<td>
 						<select id="cl-default-content-type">
-							<?php foreach ($clustova_aiw_content_types as $clustova_aiw_ival => $clustova_aiw_label): ?>
-							<option value="<?php echo esc_attr($clustova_aiw_ival); ?>" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', $clustova_aiw_ival); ?>>
-								<?php echo esc_html($clustova_aiw_label); ?>
+							<?php foreach ($clustova_aiw_content_types as $clustova_aiw_ival => $clustova_aiw_rule): ?>
+							<option value="<?php echo esc_attr($clustova_aiw_ival); ?>" data-min="<?php echo esc_attr((string) $clustova_aiw_rule['min']); ?>" data-max="<?php echo esc_attr((string) $clustova_aiw_rule['max']); ?>" data-suggested="<?php echo esc_attr((string) $clustova_aiw_rule['suggested']); ?>" <?php selected($settings['defaults']['content_type'] ?? 'blog_post', $clustova_aiw_ival); ?>>
+								<?php echo esc_html($clustova_aiw_rule['label']); ?>
 							</option>
 							<?php endforeach; ?>
 						</select>
+						<p class="description" id="cl-default-word-count-help"></p>
 					</td>
 				</tr>
 				<tr>
@@ -161,7 +162,16 @@ $clustova_aiw_has_api_key = $this->settings->has_api_key();
 				<tr>
 					<th><label for="cl-default-word-count">Word Count</label></th>
 					<td>
-						<input type="number" id="cl-default-word-count" value="<?php echo esc_attr($settings['defaults']['word_count'] ?? 2000); ?>" min="300" max="10000" step="100">
+						<input type="number" id="cl-default-word-count" value="<?php echo esc_attr($settings['defaults']['word_count'] ?? 1500); ?>" min="150" max="3000" step="50">
+					</td>
+				</tr>
+				<tr>
+					<th><label for="cl-default-include-faq">FAQs</label></th>
+					<td>
+						<label>
+							<input type="checkbox" id="cl-default-include-faq" value="1" <?php checked((bool) ($settings['defaults']['include_faq'] ?? true)); ?>>
+							Include FAQ section when it fits within the selected word limit
+						</label>
 					</td>
 				</tr>
 				<tr>

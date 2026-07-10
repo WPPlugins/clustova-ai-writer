@@ -9,12 +9,14 @@ final class Clustova_AI_Writer_REST_API
 	private Clustova_AI_Writer_Settings $settings;
 	private Clustova_AI_Writer_Post_Generator $generator;
 	private Clustova_AI_Writer_Bulk_Processor $bulk;
+	private Clustova_AI_Writer_Rewrite_Manager $rewrite_manager;
 
-	public function __construct(Clustova_AI_Writer_Settings $settings, Clustova_AI_Writer_Post_Generator $generator, Clustova_AI_Writer_Bulk_Processor $bulk)
+	public function __construct(Clustova_AI_Writer_Settings $settings, Clustova_AI_Writer_Post_Generator $generator, Clustova_AI_Writer_Bulk_Processor $bulk, Clustova_AI_Writer_Rewrite_Manager $rewrite_manager)
 	{
 		$this->settings = $settings;
 		$this->generator = $generator;
 		$this->bulk = $bulk;
+		$this->rewrite_manager = $rewrite_manager;
 		add_action('rest_api_init', [$this, 'register_routes']);
 	}
 
@@ -86,6 +88,36 @@ final class Clustova_AI_Writer_REST_API
 			'permission_callback' => [$this, 'can_manage'],
 			'callback' => [$this, 'get_clustova_usage'],
 		]);
+		register_rest_route('clustova-aiw/v1', '/products/(?P<id>\d+)/rewrite', [
+			'methods' => 'POST',
+			'permission_callback' => [$this, 'can_rewrite_object'],
+			'callback' => [$this, 'rewrite_product'],
+		]);
+		register_rest_route('clustova-aiw/v1', '/posts/(?P<id>\d+)/rewrite', [
+			'methods' => 'POST',
+			'permission_callback' => [$this, 'can_rewrite_object'],
+			'callback' => [$this, 'rewrite_post'],
+		]);
+		register_rest_route('clustova-aiw/v1', '/rewrite-queue/bulk', [
+			'methods' => 'POST',
+			'permission_callback' => [$this, 'can_bulk_rewrite'],
+			'callback' => [$this, 'bulk_rewrite'],
+		]);
+		register_rest_route('clustova-aiw/v1', '/rewrite-queue', [
+			'methods' => 'GET',
+			'permission_callback' => [$this, 'can_manage'],
+			'callback' => [$this, 'get_rewrite_queue'],
+		]);
+		register_rest_route('clustova-aiw/v1', '/rewrite-queue/process', [
+			'methods' => 'POST',
+			'permission_callback' => [$this, 'can_manage'],
+			'callback' => [$this, 'process_rewrite_queue'],
+		]);
+		register_rest_route('clustova-aiw/v1', '/rewrite-queue/delete/(?P<id>\d+)', [
+			'methods' => 'DELETE',
+			'permission_callback' => [$this, 'can_manage'],
+			'callback' => [$this, 'delete_rewrite_queue_item'],
+		]);
 	}
 
 	public function can_manage(WP_REST_Request $request): bool
@@ -94,6 +126,28 @@ final class Clustova_AI_Writer_REST_API
 			return false;
 		}
 		if (!current_user_can('manage_options')) {
+			return false;
+		}
+		$nonce = (string) $request->get_header('X-WP-Nonce');
+		return wp_verify_nonce($nonce, 'wp_rest') !== false;
+	}
+
+	public function can_rewrite_object(WP_REST_Request $request): bool
+	{
+		if (!is_user_logged_in()) {
+			return false;
+		}
+		$nonce = (string) $request->get_header('X-WP-Nonce');
+		if (wp_verify_nonce($nonce, 'wp_rest') === false) {
+			return false;
+		}
+		$id = (int) $request->get_param('id');
+		return $id > 0 && current_user_can('edit_post', $id);
+	}
+
+	public function can_bulk_rewrite(WP_REST_Request $request): bool
+	{
+		if (!is_user_logged_in()) {
 			return false;
 		}
 		$nonce = (string) $request->get_header('X-WP-Nonce');
@@ -176,6 +230,7 @@ final class Clustova_AI_Writer_REST_API
 					'country' => sanitize_key((string) ($params['defaults']['country'] ?? 'us')),
 					'tone' => sanitize_key((string) ($params['defaults']['tone'] ?? 'professional')),
 					'blog_info' => sanitize_textarea_field((string) ($params['defaults']['blog_info'] ?? '')),
+					'include_faq' => (bool) ($params['defaults']['include_faq'] ?? true),
 					'category_id' => max(0, (int) ($params['defaults']['category_id'] ?? 0)),
 					'model_id' => sanitize_text_field((string) ($params['defaults']['model_id'] ?? '')),
 				];
@@ -229,6 +284,7 @@ final class Clustova_AI_Writer_REST_API
 			'model_id' => sanitize_text_field((string) ($params['model_id'] ?? '')),
 			'serp_enabled' => (bool) ($params['serp_enabled'] ?? true),
 			'humanize_enabled' => (bool) ($params['humanize_enabled'] ?? false),
+			'include_faq' => (bool) ($params['include_faq'] ?? true),
 		]);
 		
 		if ($result['ok']) {
@@ -246,6 +302,154 @@ final class Clustova_AI_Writer_REST_API
 			'ok' => false,
 			'message' => $result['error'] ?? __( 'Generation failed', 'clustova-ai-writer' ),
 		], 400);
+	}
+
+	public function rewrite_product(WP_REST_Request $request): WP_REST_Response
+	{
+		$id = (int) $request->get_param('id');
+		$params = $request->get_json_params();
+		$options = $this->extract_rewrite_options(is_array($params) ? $params : []);
+		$queued = $this->rewrite_manager->queue_item($id, 'product', $options);
+		if (empty($queued['ok'])) {
+			return new WP_REST_Response([
+				'ok' => false,
+				'message' => $queued['error'] ?? __('Failed to queue rewrite item.', 'clustova-ai-writer'),
+			], 400);
+		}
+		$result = $this->rewrite_manager->process_queue_item((int) $queued['queue_id']);
+		if (!empty($result['ok'])) {
+			return new WP_REST_Response($result);
+		}
+		return new WP_REST_Response([
+			'ok' => false,
+			'queue_id' => (int) $queued['queue_id'],
+			'message' => $result['error'] ?? __('Rewrite failed.', 'clustova-ai-writer'),
+		], 400);
+	}
+
+	public function rewrite_post(WP_REST_Request $request): WP_REST_Response
+	{
+		$id = (int) $request->get_param('id');
+		$params = $request->get_json_params();
+		$options = $this->extract_rewrite_options(is_array($params) ? $params : []);
+		$queued = $this->rewrite_manager->queue_item($id, 'post', $options);
+		if (empty($queued['ok'])) {
+			return new WP_REST_Response([
+				'ok' => false,
+				'message' => $queued['error'] ?? __('Failed to queue rewrite item.', 'clustova-ai-writer'),
+			], 400);
+		}
+		$result = $this->rewrite_manager->process_queue_item((int) $queued['queue_id']);
+		if (!empty($result['ok'])) {
+			return new WP_REST_Response($result);
+		}
+		return new WP_REST_Response([
+			'ok' => false,
+			'queue_id' => (int) $queued['queue_id'],
+			'message' => $result['error'] ?? __('Rewrite failed.', 'clustova-ai-writer'),
+		], 400);
+	}
+
+	public function bulk_rewrite(WP_REST_Request $request): WP_REST_Response
+	{
+		$params = $request->get_json_params();
+		if (!is_array($params)) {
+			$params = [];
+		}
+
+		$object_type = sanitize_key((string) ($params['object_type'] ?? 'post'));
+		$object_type = $object_type === 'product' ? 'product' : 'post';
+		$raw_ids = isset($params['object_ids']) && is_array($params['object_ids']) ? $params['object_ids'] : [];
+		$object_ids = [];
+		foreach ($raw_ids as $raw_id) {
+			$id = absint($raw_id);
+			if ($id > 0 && !in_array($id, $object_ids, true)) {
+				$object_ids[] = $id;
+			}
+		}
+		$object_ids = array_slice($object_ids, 0, 100);
+		if (empty($object_ids)) {
+			return new WP_REST_Response([
+				'ok' => false,
+				'message' => __('Select at least one item to rewrite.', 'clustova-ai-writer'),
+			], 400);
+		}
+
+		$options = $this->extract_rewrite_options($params);
+		$queued = 0;
+		$skipped = 0;
+		$errors = [];
+		foreach ($object_ids as $object_id) {
+			if (!current_user_can('edit_post', $object_id) || get_post_type($object_id) !== $object_type) {
+				$skipped++;
+				continue;
+			}
+			$result = $this->rewrite_manager->queue_item($object_id, $object_type, $options);
+			if (!empty($result['ok'])) {
+				$queued++;
+				continue;
+			}
+			$skipped++;
+			if (!empty($result['error'])) {
+				$errors[] = (string) $result['error'];
+			}
+		}
+
+		if ($queued > 0) {
+			$this->rewrite_manager->schedule_queue_processing();
+		}
+
+		return new WP_REST_Response([
+			'ok' => $queued > 0,
+			'queued' => $queued,
+			'skipped' => $skipped,
+			'pending' => $this->rewrite_manager->count_pending_queue_items(),
+			'message' => $queued > 0
+				? __('Rewrite jobs queued and background processing started.', 'clustova-ai-writer')
+				: __('No selected items could be queued for rewrite.', 'clustova-ai-writer'),
+			'errors' => array_values(array_unique(array_slice($errors, 0, 5))),
+			'rewrite_queue_url' => add_query_arg([
+				'page' => 'clustova-rewrite-queue',
+				'clustova_queued' => $queued,
+				'clustova_rewrite_notice_nonce' => wp_create_nonce('clustova_aiw_rewrite_notice'),
+			], admin_url('admin.php')),
+		], $queued > 0 ? 200 : 400);
+	}
+
+	public function get_rewrite_queue(WP_REST_Request $request): WP_REST_Response
+	{
+		return new WP_REST_Response([
+			'ok' => true,
+			'items' => $this->rewrite_manager->list_queue(100),
+		]);
+	}
+
+	public function process_rewrite_queue(WP_REST_Request $request): WP_REST_Response
+	{
+		$params = $request->get_json_params();
+		$limit = max(1, min(10, (int) ($params['limit'] ?? 3)));
+		return new WP_REST_Response($this->rewrite_manager->process_queue($limit));
+	}
+
+	public function delete_rewrite_queue_item(WP_REST_Request $request): WP_REST_Response
+	{
+		$id = (int) $request->get_param('id');
+		$result = $this->rewrite_manager->delete_queue_item($id);
+		return new WP_REST_Response($result, !empty($result['ok']) ? 200 : 400);
+	}
+
+	private function extract_rewrite_options(array $params): array
+	{
+		return [
+			'mode' => sanitize_key((string) ($params['mode'] ?? 'improve')),
+			'tone' => sanitize_key((string) ($params['tone'] ?? 'professional')),
+			'word_count' => max(50, (int) ($params['word_count'] ?? 800)),
+			'language' => sanitize_key((string) ($params['language'] ?? 'en')),
+			'update_title' => (bool) ($params['update_title'] ?? false),
+			'update_excerpt' => (bool) ($params['update_excerpt'] ?? true),
+			'update_seo_meta' => (bool) ($params['update_seo_meta'] ?? true),
+			'model_id' => sanitize_text_field((string) ($params['model_id'] ?? '')),
+		];
 	}
 
 	public function get_queue(WP_REST_Request $request): WP_REST_Response
@@ -275,13 +479,14 @@ final class Clustova_AI_Writer_REST_API
 		$model_id = sanitize_text_field((string) ($params['model_id'] ?? ''));
 		$serp_enabled = (bool) ($params['serp_enabled'] ?? true);
 		$humanize_enabled = (bool) ($params['humanize_enabled'] ?? false);
+		$include_faq = (bool) ($params['include_faq'] ?? true);
 		$processing_mode = sanitize_key((string) ($params['processing_mode'] ?? 'batch'));
 		$tone = sanitize_key((string) ($params['tone'] ?? 'professional'));
 		$country = sanitize_key((string) ($params['country'] ?? 'us'));
 
 		// Build custom_instructions from business context stored in Default Settings.
 		// This injects the customer's business name and website info into every generated article.
-		$defaults   = $this->settings->get()['defaults'] ?? [];
+		$defaults   = $this->settings->get_all()['defaults'] ?? [];
 		$business_name = sanitize_text_field((string) ($defaults['business_name'] ?? ''));
 		$blog_info     = sanitize_textarea_field((string) ($defaults['blog_info'] ?? ''));
 		$custom_instructions = '';
@@ -292,6 +497,41 @@ final class Clustova_AI_Writer_REST_API
 			$custom_instructions .= $blog_info;
 		}
 		$custom_instructions = trim($custom_instructions);
+
+		$request_fingerprint = md5(wp_json_encode([
+			'topics' => array_values(array_map('sanitize_text_field', $topics)),
+			'content_type' => $content_type,
+			'word_count' => $word_count,
+			'language' => $language,
+			'country' => $country,
+			'category_id' => $category_id,
+			'model_id' => $model_id,
+			'serp_enabled' => $serp_enabled,
+			'humanize_enabled' => $humanize_enabled,
+			'include_faq' => $include_faq,
+			'processing_mode' => $processing_mode,
+			'tone' => $tone,
+			'custom_instructions' => $custom_instructions,
+		]));
+		$request_lock_key = 'clustova_aiw_queue_req_' . $request_fingerprint;
+		$existing_request = get_transient($request_lock_key);
+		if (is_array($existing_request)) {
+			return new WP_REST_Response([
+				'ok' => true,
+				'mode' => $existing_request['mode'] ?? $processing_mode,
+				'duplicate' => true,
+				'status' => $existing_request['status'] ?? 'processing',
+				'job_id' => $existing_request['job_id'] ?? null,
+				'queue_ids' => $existing_request['queue_ids'] ?? [],
+				'message' => __( 'This generation request is already being processed. Refresh the queue for the latest status.', 'clustova-ai-writer' ),
+			]);
+		}
+		set_transient($request_lock_key, [
+			'mode' => $processing_mode,
+			'status' => 'starting',
+			'queue_ids' => [],
+			'created_at' => time(),
+		], 2 * HOUR_IN_SECONDS);
 
 		require_once CLUSTOVA_AIW_PLUGIN_DIR . 'includes/class-clustova-api.php';
 		$api = new Clustova_AI_Writer_Clustova_API($this->settings);
@@ -305,10 +545,12 @@ final class Clustova_AI_Writer_REST_API
 		}
 		// Per-batch check
 		if (count($topics) > 50) {
+			delete_transient($request_lock_key);
 			return new WP_REST_Response(['ok' => false, 'message' => "Maximum 50 topics per batch. You submitted " . count($topics) . "."], 400);
 		}
 		// Monthly cumulative check
 		if ($monthlyTopicsLimit > 0 && ($topicsUsedThisMonth + count($topics)) > $monthlyTopicsLimit) {
+			delete_transient($request_lock_key);
 			return new WP_REST_Response(['ok' => false, 'message' => "Monthly topic limit ({$monthlyTopicsLimit}) would be exceeded. Used {$topicsUsedThisMonth} of {$monthlyTopicsLimit} this month."], 403);
 		}
 
@@ -318,6 +560,7 @@ final class Clustova_AI_Writer_REST_API
 		if ($usageResult['ok']) {
 			$totalAvailable = (int) ($usageResult['data']['total_available'] ?? $usageResult['data']['words_balance'] ?? 0);
 			if ($totalAvailable < $wordsNeeded) {
+				delete_transient($request_lock_key);
 				return new WP_REST_Response(['ok' => false, 'message' => "Insufficient word balance. Need {$wordsNeeded} words, have {$totalAvailable}."], 402);
 			}
 		}
@@ -334,12 +577,15 @@ final class Clustova_AI_Writer_REST_API
 				'word_count' => $word_count,
 				'language' => $language,
 				'category_id' => $category_id,
+				'model_id' => $model_id,
 				'serp_enabled' => $serp_enabled,
 				'humanize_enabled' => $humanize_enabled,
+				'include_faq' => $include_faq,
 			]);
 			$queueIds = $queueResult['ids'] ?? [];
 
 			if ($queueResult['added'] === 0 && !empty($queueResult['errors'])) {
+				delete_transient($request_lock_key);
 				return new WP_REST_Response([
 					'ok' => false,
 					'message' => 'Failed to add topics to queue. ' . $queueResult['message'] . ' Errors: ' . implode(', ', $queueResult['errors']),
@@ -355,8 +601,10 @@ final class Clustova_AI_Writer_REST_API
 				'language' => $language,
 				'country' => $country,
 				'tone' => $tone,
+				'model_id' => $model_id,
 				'serp_enabled' => $serp_enabled,
 				'humanize_enabled' => $humanize_enabled,
+				'include_faq' => $include_faq,
 			];
 			if ( $custom_instructions !== '' ) {
 				$batchPayload['custom_instructions'] = $custom_instructions;
@@ -366,6 +614,20 @@ final class Clustova_AI_Writer_REST_API
 			if (!empty($batchResult['ok'])) {
 				$batchData = $batchResult['data'] ?? $batchResult;
 				$jobId = $batchData['job_id'] ?? null;
+				if ($jobId && !empty($queueIds)) {
+					$batchJobs = get_option('clustova_aiw_batch_jobs', []);
+					if (!is_array($batchJobs)) {
+						$batchJobs = [];
+					}
+					$batchJobs[$jobId] = [
+						'created_at' => time(),
+						'updated_at' => time(),
+						'status' => 'processing',
+						'queue_ids' => $queueIds,
+						'job_id' => $jobId,
+					];
+					update_option('clustova_aiw_batch_jobs', $batchJobs, false);
+				}
 
 				// Update queue items with job ID and processing status
 				for ($i = 0; $i < count($topics); $i++) {
@@ -385,6 +647,13 @@ final class Clustova_AI_Writer_REST_API
 					];
 					$successCount++;
 				}
+				set_transient($request_lock_key, [
+					'mode' => 'direct',
+					'status' => 'processing',
+					'job_id' => $jobId,
+					'queue_ids' => $queueIds,
+					'created_at' => time(),
+				], 2 * HOUR_IN_SECONDS);
 			} else {
 				// Batch failed — mark all as failed
 				for ($i = 0; $i < count($topics); $i++) {
@@ -402,6 +671,7 @@ final class Clustova_AI_Writer_REST_API
 					];
 					$failedCount++;
 				}
+				delete_transient($request_lock_key);
 			}
 
 			Clustova_AI_Writer_Logger::log('info', 'Batch direct processing submitted', [
@@ -416,6 +686,8 @@ final class Clustova_AI_Writer_REST_API
 				'processed' => count($topics),
 				'success_count' => $successCount,
 				'failed_count' => $failedCount,
+				'job_id' => $jobId ?? null,
+				'queue_ids' => $queueIds,
 				'results' => $results,
 			]);
 		}
@@ -430,7 +702,17 @@ final class Clustova_AI_Writer_REST_API
 			'model_id' => $model_id,
 			'serp_enabled' => $serp_enabled,
 			'humanize_enabled' => $humanize_enabled,
+			'include_faq' => $include_faq,
 		]);
+
+		if ($queueResult['added'] === 0 && !empty($queueResult['errors'])) {
+			delete_transient($request_lock_key);
+			return new WP_REST_Response([
+				'ok' => false,
+				'message' => 'Failed to add topics to queue. ' . $queueResult['message'] . ' Errors: ' . implode(', ', $queueResult['errors']),
+				'errors' => $queueResult['errors'],
+			], 500);
+		}
 
 		Clustova_AI_Writer_Logger::log('info', 'Topics added to queue', [
 			'count' => $queueResult['added'],
@@ -448,6 +730,7 @@ final class Clustova_AI_Writer_REST_API
 			'model_id' => $model_id,
 			'serp_enabled' => $serp_enabled,
 			'humanize_enabled' => $humanize_enabled,
+			'include_faq' => $include_faq,
 		];
 		if ( $custom_instructions !== '' ) {
 			$batchPayload2['custom_instructions'] = $custom_instructions;
@@ -481,6 +764,13 @@ final class Clustova_AI_Writer_REST_API
 					'queue_ids' => $queueIds,
 				]);
 			}
+			set_transient($request_lock_key, [
+				'mode' => 'batch',
+				'status' => 'processing',
+				'job_id' => $jobId,
+				'queue_ids' => $queueIds,
+				'created_at' => time(),
+			], 2 * HOUR_IN_SECONDS);
 
 			return new WP_REST_Response([
 				'ok' => true,
@@ -495,6 +785,7 @@ final class Clustova_AI_Writer_REST_API
 		}
 
 		// Batch call failed - return error
+		delete_transient($request_lock_key);
 		$errorMsg = is_array($batchResult['error'] ?? null)
 			? json_encode($batchResult['error'])
 			: (string) ($batchResult['error'] ?? 'Batch processing failed');

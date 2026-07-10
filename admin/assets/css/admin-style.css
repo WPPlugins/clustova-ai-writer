@@ -212,6 +212,8 @@
 }
 
 .clustova-aiw input[type="text"],
+.clustova-aiw input[type="search"],
+.clustova-aiw input[type="date"],
 .clustova-aiw input[type="password"],
 .clustova-aiw input[type="email"],
 .clustova-aiw input[type="number"],
@@ -317,6 +319,15 @@
 	background: var(--aiw-bg) !important;
 	border-color: var(--aiw-primary) !important;
 	color: var(--aiw-primary) !important;
+}
+
+.clustova-aiw .button.disabled,
+.clustova-aiw .button.disabled:hover {
+	opacity: 0.45;
+	pointer-events: none;
+	color: var(--aiw-muted) !important;
+	border-color: var(--aiw-border) !important;
+	background: var(--aiw-surface) !important;
 }
 
 /* Button Variants */
@@ -547,6 +558,31 @@
 	display: flex;
 	gap: 4px;
 	align-items: center;
+}
+
+.clustova-aiw .widefat th .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	margin-right: 6px;
+	color: var(--aiw-muted);
+	vertical-align: text-bottom;
+}
+
+.clustova-aiw .aiw-rewrite-stats {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+.clustova-aiw .aiw-rewrite-filters {
+	margin: 0;
+}
+
+.clustova-aiw #aiw-rewrite-queue-table td:first-child {
+	min-width: 220px;
 }
 
 /* =============================================
@@ -865,4 +901,72 @@
 	text-overflow: ellipsis;
 }
 
+.aiw-rewrite-modal[hidden] {
+	display: none;
+}
 
+.aiw-rewrite-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	background: rgba(0, 0, 0, 0.42);
+}
+
+.aiw-rewrite-panel {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	z-index: 100001;
+	width: min(520px, calc(100vw - 32px));
+	transform: translate(-50%, -50%);
+	background: #fff;
+	border-radius: 8px;
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+	padding: 22px;
+}
+
+.aiw-rewrite-panel h2 {
+	margin-top: 0;
+}
+
+.aiw-rewrite-status {
+	border-left: 4px solid #72aee6;
+	background: #f0f6fc;
+	margin: 0 0 14px;
+	padding: 10px 12px;
+}
+
+.aiw-rewrite-status[hidden] {
+	display: none;
+}
+
+.aiw-rewrite-status-success {
+	border-left-color: #00a32a;
+	background: #edfaef;
+}
+
+.aiw-rewrite-status-error {
+	border-left-color: #d63638;
+	background: #fcf0f1;
+}
+
+.aiw-rewrite-panel label {
+	display: block;
+	margin: 12px 0;
+	font-weight: 600;
+}
+
+.aiw-rewrite-panel select,
+.aiw-rewrite-panel input[type="number"] {
+	display: block;
+	width: 100%;
+	margin-top: 5px;
+}
+
+.aiw-rewrite-close {
+	position: absolute;
+	top: 10px;
+	right: 14px;
+	font-size: 26px;
+	text-decoration: none;
+}

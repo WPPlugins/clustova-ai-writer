@@ -33,6 +33,7 @@ final class Clustova_AI_Writer_Settings_Page
 		$category_id_raw = isset($_POST['category_id']) ? absint(wp_unslash($_POST['category_id'])) : 0;
 		$serp_raw        = isset($_POST['serp_enabled']) ? sanitize_text_field(wp_unslash($_POST['serp_enabled'])) : '1';
 		$humanize_raw    = isset($_POST['humanize_enabled']) ? sanitize_text_field(wp_unslash($_POST['humanize_enabled'])) : '0';
+		$include_faq_raw = isset($_POST['include_faq']) ? sanitize_text_field(wp_unslash($_POST['include_faq'])) : '1';
 
 		$result = $generator->generate_post([
 			'topic' => sanitize_text_field(isset($_POST['topic']) ? wp_unslash($_POST['topic']) : ''),
@@ -44,6 +45,7 @@ final class Clustova_AI_Writer_Settings_Page
 			'model_id' => sanitize_text_field(isset($_POST['model_id']) ? wp_unslash($_POST['model_id']) : ''),
 			'serp_enabled' => rest_sanitize_boolean($serp_raw),
 			'humanize_enabled' => rest_sanitize_boolean($humanize_raw),
+			'include_faq' => rest_sanitize_boolean($include_faq_raw),
 		]);
 
 		if ($result['ok']) {

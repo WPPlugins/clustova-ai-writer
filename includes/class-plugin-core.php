@@ -12,6 +12,7 @@ require_once CLUSTOVA_AIW_PLUGIN_DIR . 'includes/helpers/class-tag-extractor.php
 require_once CLUSTOVA_AIW_PLUGIN_DIR . 'includes/class-rankmath-integration.php';
 require_once CLUSTOVA_AIW_PLUGIN_DIR . 'includes/class-post-generator.php';
 require_once CLUSTOVA_AIW_PLUGIN_DIR . 'includes/class-bulk-processor.php';
+require_once CLUSTOVA_AIW_PLUGIN_DIR . 'includes/class-rewrite-manager.php';
 
 require_once CLUSTOVA_AIW_PLUGIN_DIR . 'admin/class-admin-menu.php';
 require_once CLUSTOVA_AIW_PLUGIN_DIR . 'admin/class-settings-page.php';
@@ -27,6 +28,7 @@ final class Clustova_AI_Writer_Plugin_Core
 	public Clustova_AI_Writer_REST_API $rest_api;
 	public Clustova_AI_Writer_Post_Generator $post_generator;
 	public Clustova_AI_Writer_Bulk_Processor $bulk;
+	public Clustova_AI_Writer_Rewrite_Manager $rewrite_manager;
 
 	public static function instance(): self
 	{
@@ -41,8 +43,9 @@ final class Clustova_AI_Writer_Plugin_Core
 		$this->settings = new Clustova_AI_Writer_Settings();
 		$this->post_generator = new Clustova_AI_Writer_Post_Generator($this->settings);
 		$this->bulk = new Clustova_AI_Writer_Bulk_Processor($this->settings, $this->post_generator);
-		$this->admin_menu = new Clustova_AI_Writer_Admin_Menu($this->settings);
-		$this->rest_api = new Clustova_AI_Writer_REST_API($this->settings, $this->post_generator, $this->bulk);
+		$this->rewrite_manager = new Clustova_AI_Writer_Rewrite_Manager($this->settings);
+		$this->admin_menu = new Clustova_AI_Writer_Admin_Menu($this->settings, $this->rewrite_manager);
+		$this->rest_api = new Clustova_AI_Writer_REST_API($this->settings, $this->post_generator, $this->bulk, $this->rewrite_manager);
 
 		add_action('init', [$this, 'maybe_upgrade']);
 		add_action('admin_init', [$this, 'admin_init']);
@@ -59,6 +62,7 @@ final class Clustova_AI_Writer_Plugin_Core
 	public function deactivate(): void
 	{
 		wp_clear_scheduled_hook('clustova_aiw_cron_event');
+		wp_clear_scheduled_hook('clustova_aiw_process_rewrite_queue');
 	}
 
 	public function maybe_upgrade(): void
@@ -115,6 +119,7 @@ final class Clustova_AI_Writer_Plugin_Core
 		$logs = $wpdb->prefix . 'clustova_aiw_logs';
 		$batch_jobs = $wpdb->prefix . 'clustova_aiw_batch_jobs';
 		$humanizer_batch_jobs = $wpdb->prefix . 'clustova_aiw_humanizer_batch_jobs';
+		$rewrite_queue = $wpdb->prefix . 'clustova_aiw_rewrite_queue';
 
 		$sql1 = "CREATE TABLE {$bulk_queue} (
 			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -167,10 +172,35 @@ final class Clustova_AI_Writer_Plugin_Core
 			KEY status (status)
 		) {$charset_collate};";
 
+		$sql5 = "CREATE TABLE {$rewrite_queue} (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			object_id BIGINT UNSIGNED NOT NULL,
+			object_type VARCHAR(20) NOT NULL DEFAULT 'post',
+			object_title TEXT DEFAULT NULL,
+			rewrite_mode VARCHAR(50) DEFAULT 'improve',
+			tone VARCHAR(50) DEFAULT 'professional',
+			target_word_count INT DEFAULT 800,
+			update_title TINYINT(1) DEFAULT 0,
+			update_excerpt TINYINT(1) DEFAULT 1,
+			update_seo_meta TINYINT(1) DEFAULT 1,
+			status VARCHAR(20) DEFAULT 'pending',
+			clustova_job_id VARCHAR(255) DEFAULT NULL,
+			error_message TEXT DEFAULT NULL,
+			result_summary LONGTEXT DEFAULT NULL,
+			created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+			updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+			PRIMARY KEY (id),
+			KEY status (status),
+			KEY clustova_job_id (clustova_job_id),
+			KEY object_type (object_type),
+			KEY object_id (object_id)
+		) {$charset_collate};";
+
 		dbDelta($sql1);
 		dbDelta($sql2);
 		dbDelta($sql3);
 		dbDelta($sql4);
+		dbDelta($sql5);
 	}
 
 	/**

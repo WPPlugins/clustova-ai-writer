@@ -163,6 +163,34 @@
 	}
 
 	/* ── Clustova Default Settings Save ── */
+	function updateDefaultWordCountForType(resetToSuggested) {
+		const typeEl = document.getElementById('cl-default-content-type')
+		const wordEl = document.getElementById('cl-default-word-count')
+		const helpEl = document.getElementById('cl-default-word-count-help')
+		const option = typeEl?.selectedOptions?.[0]
+		if (!option || !wordEl) return
+		const min = parseInt(option.getAttribute('data-min') || '300', 10)
+		const max = parseInt(option.getAttribute('data-max') || '3000', 10)
+		const suggested = parseInt(option.getAttribute('data-suggested') || String(min), 10)
+		wordEl.min = String(min)
+		wordEl.max = String(max)
+		wordEl.step = '50'
+		if (resetToSuggested) {
+			wordEl.value = String(suggested)
+		} else {
+			const current = parseInt(wordEl.value || String(suggested), 10)
+			wordEl.value = String(Math.min(max, Math.max(min, Number.isFinite(current) ? current : suggested)))
+		}
+		if (helpEl) {
+			helpEl.textContent = 'Suggested ' + suggested.toLocaleString() + ' words. Min ' + min.toLocaleString() + ', max ' + max.toLocaleString() + '.'
+		}
+	}
+	const defaultTypeEl = document.getElementById('cl-default-content-type')
+	const defaultWordEl = document.getElementById('cl-default-word-count')
+	if (defaultTypeEl) defaultTypeEl.addEventListener('change', () => updateDefaultWordCountForType(true))
+	if (defaultWordEl) defaultWordEl.addEventListener('blur', () => updateDefaultWordCountForType(false))
+	updateDefaultWordCountForType(false)
+
 	const saveDefaultsBtn = document.getElementById('cl-save-defaults')
 	if (saveDefaultsBtn) {
 		saveDefaultsBtn.addEventListener('click', async () => {
@@ -173,6 +201,7 @@
 				language: document.getElementById('cl-default-language')?.value || 'en',
 				tone: document.getElementById('cl-default-tone')?.value || 'professional',
 				blog_info: document.getElementById('cl-default-blog-info')?.value || '',
+				include_faq: !!document.getElementById('cl-default-include-faq')?.checked,
 				category_id: parseInt(document.getElementById('cl-default-category')?.value || '0', 10),
 			}
 			btnLoading(saveDefaultsBtn, true)

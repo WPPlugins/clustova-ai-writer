@@ -309,7 +309,7 @@ final class Clustova_AI_Writer_Bulk_Processor
 			}
 
 			$queueItem = $this->get_queue_item((int) $matchedQid);
-			if (!$queueItem || $queueItem['status'] !== 'pending') {
+			if (!$queueItem || in_array($queueItem['status'], ['completed', 'failed', 'cancelled'], true)) {
 				continue;
 			}
 
