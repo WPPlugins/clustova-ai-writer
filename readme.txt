@@ -4,7 +4,7 @@ Tags: ai content generator, seo content, ai writer, rankmath, yoast seo
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -270,6 +270,10 @@ No. All API calls are performed in the WordPress admin only (on-demand generatio
 ---
 
 == Changelog ==
+
+= 2.1.1 =
+* Added: automatic FAQPage JSON-LD schema generated from the article's FAQ section (drives Google rich results and AI Overview citations)
+* Improved: Article and NewsArticle schema now includes inLanguage and uses the site icon as the publisher logo
 
 = 2.1.0 =
 * Added: Business Name field in Default Settings — the AI uses it to reference your brand naturally in every generated article

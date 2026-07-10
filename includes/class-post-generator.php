@@ -144,7 +144,7 @@ final class Clustova_AI_Writer_Post_Generator
 			'schema_type' => $schema_type,
 		];
 
-		$json_ld_schema = $this->generate_json_ld_schema($post_title, $seo, $content_type);
+		$json_ld_schema = $this->generate_json_ld_schema($post_title, $seo, $content_type, $post_content);
 
 		$use_woocommerce = in_array($content_type, ['product_description', 'product'], true)
 			&& class_exists('WooCommerce');
@@ -316,21 +316,21 @@ final class Clustova_AI_Writer_Post_Generator
 		return 'Article';
 	}
 
-	private function generate_json_ld_schema(string $title, array $seo, string $content_type): string
+	private function generate_json_ld_schema(string $title, array $seo, string $content_type, string $post_content = ''): string
 	{
 		$schema_type = $seo['schema_type'] ?? 'Article';
 		$focus_keyword = $seo['focus_keyword'] ?? '';
 		$meta_desc = $seo['meta_description'] ?? '';
-		
+
 		$site_name = get_bloginfo('name');
 		$site_url = get_bloginfo('url');
 		$date = current_time('c');
-		
+		$logo_url = function_exists('get_site_icon_url') ? (string) get_site_icon_url() : '';
+
 		$schema = [];
-		
+
 		if (in_array($schema_type, ['HowTo', 'howto'], true)) {
 			$schema = [
-				'@context' => 'https://schema.org',
 				'@type' => 'HowTo',
 				'name' => $title,
 				'description' => $meta_desc,
@@ -340,17 +340,16 @@ final class Clustova_AI_Writer_Post_Generator
 			}
 		} elseif (in_array($schema_type, ['Product', 'product'], true)) {
 			$schema = [
-				'@context' => 'https://schema.org',
 				'@type' => 'Product',
 				'name' => $title,
 				'description' => $meta_desc,
 			];
 		} else {
 			$schema = [
-				'@context' => 'https://schema.org',
 				'@type' => in_array($content_type, ['news'], true) ? 'NewsArticle' : 'Article',
 				'headline' => $title,
 				'description' => $meta_desc,
+				'inLanguage' => get_bloginfo('language'),
 				'datePublished' => $date,
 				'dateModified' => $date,
 				'author' => [
@@ -363,7 +362,7 @@ final class Clustova_AI_Writer_Post_Generator
 					'name' => $site_name,
 					'logo' => [
 						'@type' => 'ImageObject',
-						'url' => '',
+						'url' => $logo_url,
 					],
 				],
 			];
@@ -371,13 +370,75 @@ final class Clustova_AI_Writer_Post_Generator
 				$schema['keywords'] = $focus_keyword;
 			}
 		}
-		
+
+		// Append a FAQPage when the body contains a parseable FAQ section.
+		$faqs = $this->extract_faqs($post_content);
+		if (count($faqs) >= 2) {
+			$faq_entities = [];
+			foreach ($faqs as $faq) {
+				$faq_entities[] = [
+					'@type' => 'Question',
+					'name' => $faq['q'],
+					'acceptedAnswer' => [
+						'@type' => 'Answer',
+						'text' => $faq['a'],
+					],
+				];
+			}
+			$graph = [
+				'@context' => 'https://schema.org',
+				'@graph' => [
+					$schema,
+					[
+						'@type' => 'FAQPage',
+						'mainEntity' => $faq_entities,
+					],
+				],
+			];
+			$json = wp_json_encode($graph, JSON_UNESCAPED_UNICODE);
+			return empty($json) ? '' : $json;
+		}
+
+		$schema = array_merge(['@context' => 'https://schema.org'], $schema);
 		$json = wp_json_encode($schema, JSON_UNESCAPED_UNICODE);
 		if (empty($json)) {
 			return '';
 		}
 
 		return $json;
+	}
+
+	/**
+	 * Extract FAQ question/answer pairs from generated HTML.
+	 * Finds an FAQ section heading, then pulls each H3 question and the text
+	 * after it up to the next heading. Returns [] when no FAQ section exists.
+	 *
+	 * @return array<int, array{q: string, a: string}>
+	 */
+	private function extract_faqs(string $html): array
+	{
+		if ($html === '') {
+			return [];
+		}
+		if (!preg_match('/<h[23][^>]*>\s*(?:frequently asked questions|faqs?|common questions)[^<]*<\/h[23]>/i', $html, $m, PREG_OFFSET_CAPTURE)) {
+			return [];
+		}
+		$start = (int) $m[0][1] + strlen($m[0][0]);
+		$section = substr($html, $start);
+		if (preg_match('/<h2[^>]*>/i', $section, $nm, PREG_OFFSET_CAPTURE)) {
+			$section = substr($section, 0, (int) $nm[0][1]);
+		}
+		$faqs = [];
+		if (preg_match_all('/<h3[^>]*>(.*?)<\/h3>(.*?)(?=<h3[^>]*>|$)/is', $section, $matches, PREG_SET_ORDER)) {
+			foreach ($matches as $mm) {
+				$q = trim((string) preg_replace('/\s+/', ' ', wp_strip_all_tags($mm[1])));
+				$a = trim((string) preg_replace('/\s+/', ' ', wp_strip_all_tags($mm[2])));
+				if ($q !== '' && strlen($a) > 15) {
+					$faqs[] = ['q' => $q, 'a' => $a];
+				}
+			}
+		}
+		return $faqs;
 	}
 
 	public function output_schema(): void
