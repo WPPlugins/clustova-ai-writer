@@ -103,6 +103,7 @@ final class Clustova_AI_Writer_Post_Generator
 			'category_id' => $category_id,
 			'post_status' => $post_status,
 			'scheduled_date' => $scheduled_date ?? '',
+			'include_faq' => $include_faq,
 		]);
 
 		if (empty($created['ok'])) {
@@ -130,6 +131,7 @@ final class Clustova_AI_Writer_Post_Generator
 		$post_status = in_array($post_status, ['draft', 'pending', 'future'], true) ? $post_status : 'draft';
 		$scheduled_date = (string) ($args['scheduled_date'] ?? '');
 		$post_author = (int) ($args['post_author'] ?? get_current_user_id());
+		$include_faq = (bool) ($args['include_faq'] ?? true);
 
 		$post_title = sanitize_text_field((string) ($data['post_title'] ?? $topic));
 		$raw_content = (string) ($data['post_content'] ?? $data['raw_content'] ?? $data['content'] ?? $data['generated_content'] ?? $data['humanized_content'] ?? '');
@@ -147,7 +149,7 @@ final class Clustova_AI_Writer_Post_Generator
 			'schema_type' => $schema_type,
 		];
 
-		$json_ld_schema = $this->generate_json_ld_schema($post_title, $seo, $content_type, $post_content);
+		$json_ld_schema = $this->generate_json_ld_schema($post_title, $seo, $content_type, $post_content, $include_faq);
 
 		$use_woocommerce = in_array($content_type, ['product_description', 'product'], true)
 			&& class_exists('WooCommerce');
@@ -319,7 +321,7 @@ final class Clustova_AI_Writer_Post_Generator
 		return 'Article';
 	}
 
-	private function generate_json_ld_schema(string $title, array $seo, string $content_type, string $post_content = ''): string
+	private function generate_json_ld_schema(string $title, array $seo, string $content_type, string $post_content = '', bool $include_faq = true): string
 	{
 		$schema_type = $seo['schema_type'] ?? 'Article';
 		$focus_keyword = $seo['focus_keyword'] ?? '';
@@ -376,7 +378,7 @@ final class Clustova_AI_Writer_Post_Generator
 
 		// Append a FAQPage when the body contains a parseable FAQ section.
 		$faqs = $this->extract_faqs($post_content);
-		if (count($faqs) >= 2) {
+		if ($include_faq && count($faqs) >= 2) {
 			$faq_entities = [];
 			foreach ($faqs as $faq) {
 				$faq_entities[] = [
