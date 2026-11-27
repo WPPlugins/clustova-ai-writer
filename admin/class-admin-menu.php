@@ -72,7 +72,15 @@ final class Clustova_AI_Writer_Admin_Menu
 	{
 		$screen = function_exists('get_current_screen') ? get_current_screen() : null;
 		$is_rewrite_list = $screen && $screen->base === 'edit' && in_array($screen->post_type, ['post', 'product'], true);
-		if (!in_array($hook_suffix, $this->hooks, true) && !$is_rewrite_list) {
+		/**
+		 * Allow trusted admin integrations to reuse AI Writer's rewrite modal.
+		 *
+		 * @param bool        $enabled     Whether rewrite assets should load.
+		 * @param object|null $screen      Current WordPress screen.
+		 * @param string      $hook_suffix Current admin page hook suffix.
+		 */
+		$rewrite_assets_enabled = (bool) apply_filters('clustova_aiw_rewrite_assets_enabled', $is_rewrite_list, $screen, $hook_suffix);
+		if (!in_array($hook_suffix, $this->hooks, true) && !$rewrite_assets_enabled) {
 			return;
 		}
 		wp_enqueue_style('clustova-aiw-admin', CLUSTOVA_AIW_PLUGIN_URL . 'admin/assets/css/admin-style.css', [], CLUSTOVA_AIW_VERSION);
@@ -87,7 +95,7 @@ final class Clustova_AI_Writer_Admin_Menu
 		wp_enqueue_script('clustova-aiw-admin-base', CLUSTOVA_AIW_PLUGIN_URL . 'admin/assets/js/admin-base.js', ['wp-api-fetch'], CLUSTOVA_AIW_VERSION, true);
 		wp_localize_script('clustova-aiw-admin-base', 'ClustovaAIW', $base);
 
-		if ($is_rewrite_list) {
+		if ($rewrite_assets_enabled) {
 			wp_enqueue_script('clustova-aiw-rewrite-actions', CLUSTOVA_AIW_PLUGIN_URL . 'admin/assets/js/rewrite-actions.js', ['clustova-aiw-admin-base'], CLUSTOVA_AIW_VERSION, true);
 		}
 		if (false !== strpos($hook_suffix, 'clustova-generator')) {

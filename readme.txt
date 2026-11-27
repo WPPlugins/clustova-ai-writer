@@ -2,9 +2,9 @@
 Contributors: phpdocs, clustova
 Tags: ai content generator, seo content, ai writer, rankmath, yoast seo
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.17
+Stable tag: 2.1.18
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -320,6 +320,10 @@ No. All API calls are performed in the WordPress admin only for on-demand genera
 ---
 
 == Changelog ==
+
+= 2.1.18 =
+* Added: trusted admin integrations can load the existing protected rewrite modal on their own product-management screens.
+* Compatibility: tested up to WordPress 7.2. Reviewed against the 7.2 media, REST API, Abilities API, admin SVG icon, editor component, and jQuery Migrate changes.
 
 = 2.1.17 =
 * Verified compatibility with WordPress 7.1 across activation, admin generation, rewrite queues, REST routes, scheduled processing, and SEO integrations.
